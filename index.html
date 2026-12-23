@@ -1,0 +1,1866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Smart Bazaar - Clean Energy</title>
+  <link id="app-favicon" rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --navy-dark: #064e3b;
+      --navy-mid: #065f46;
+      --teal: #059669;
+      --teal-bright: #10b981;
+      --cyan: #34d399;
+      --gold: #f5b301;
+      --gold-dark: #e09f00;
+      --bg-light: #f0fdf4;
+      --card-bg: #ffffff;
+      --text-dark: #064e3b;
+      --text-muted: #4b6358;
+      --border: #d1fae5;
+      --green: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: #022c22;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-light);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-bg {
+      background: radial-gradient(circle at 80% 20%, rgba(52, 211, 153, 0.34), transparent 45%),
+                  linear-gradient(180deg, #022c22 0%, #064e3b 62%, #059669 100%);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      padding: 14px 16px 34px;
+    }
+
+    .hero-bg.auth-hero {
+      min-height: 268px;
+      padding: 16px 16px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .hero-bg::before {
+      content: "";
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f5b301;
+      top: 40%;
+      left: 10%;
+      box-shadow:
+        95px -24px 0 1.5px #34d399,
+        145px 26px 0 2.5px #f5b301,
+        245px 6px 0 1px #fde047,
+        305px 38px 0 2px #34d399,
+        60px 55px 0 1px #fde047;
+      opacity: 0.9;
+      pointer-events: none;
+      animation: floatBokeh 4.2s ease-in-out infinite;
+    }
+
+    .hero-bg::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      top: 26%;
+      right: 14%;
+      box-shadow:
+        -60px 30px 0 2px #fde047,
+        -120px -10px 0 1.5px #34d399,
+        -200px 42px 0 1.5px #f5b301;
+      animation: floatBokeh 5.5s ease-in-out infinite reverse;
+      pointer-events: none;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 14px;
+    }
+
+    .pill-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.25);
+    }
+
+    .circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .circle-btn.white {
+      background: #fff;
+      color: var(--navy-dark);
+      border: none;
+      box-shadow: 0 4px 14px rgba(52, 211, 153, 0.35);
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+    }
+
+    .brand-row { display: flex; align-items: center; gap: 12px; position: relative; z-index: 2; }
+    .brand-logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      color: var(--teal);
+      box-shadow: 0 0 22px rgba(52, 211, 153, 0.65), 0 8px 20px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-title { font-size: 21px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.15; text-shadow: 0 0 18px rgba(52, 211, 153, 0.45); }
+    .brand-sub { font-size: 12px; font-weight: 600; color: #d6ecff; margin-top: 2px; }
+
+    .sheet {
+      background: var(--bg-light);
+      border-radius: 24px 24px 0 0;
+      margin-top: -18px;
+      padding: 16px 15px 96px;
+      position: relative;
+      z-index: 3;
+      flex: 1;
+    }
+    .sheet.white-sheet { background: #fff; padding-bottom: 32px; }
+    .sheet.auth-sheet { min-height: calc(100vh - 250px); }
+    .screen { display: none; flex-direction: column; min-height: 100vh; }
+    .screen.active { display: flex; }
+
+    .seg-tabs {
+      display: flex;
+      background: #ecfdf5;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 3px;
+      margin-bottom: 14px;
+    }
+    .seg-tab {
+      flex: 1;
+      text-align: center;
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-mid);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .seg-tab.active {
+      background: linear-gradient(135deg, #064e3b, #059669);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(5, 150, 105, 0.45);
+    }
+    .seg-tab.active-teal {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+    }
+
+    .auth-heading { font-size: 19px; font-weight: 800; color: var(--text-dark); letter-spacing: -0.3px; margin-bottom: 2px; }
+    .auth-heading span { color: var(--cyan); }
+    .auth-sub { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 13px;
+      box-shadow: 0 6px 20px rgba(10, 50, 90, 0.06);
+    }
+
+    .input-card {
+      display: flex;
+      align-items: center;
+      background: #f0fdf4;
+      border: 1px solid #d1fae5;
+      border-radius: 14px;
+      padding: 7px 10px;
+      margin-bottom: 9px;
+      gap: 10px;
+      min-height: 54px;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .input-card:focus-within {
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18), 0 0 14px rgba(52, 211, 153, 0.25);
+    }
+
+    .input-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, #059669, #064e3b); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+    .input-icon.gold { background: linear-gradient(135deg, #ffc414, #f59e0b); box-shadow: 0 0 14px rgba(245, 158, 11, 0.5); }
+    .input-icon.green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 14px rgba(16, 185, 129, 0.45); }
+    .input-icon.cyan { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 14px rgba(52, 211, 153, 0.5); }
+
+    .input-body { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .input-label { font-size: 9.5px; font-weight: 800; color: #556f89; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 2px; }
+    .input-label span { text-transform: none; font-weight: 600; color: #8da2b7; }
+    .input-field { border: none; background: transparent; outline: none; font-size: 13.5px; color: var(--text-dark); width: 100%; font-weight: 700; }
+    .input-field::placeholder { color: #9ab0c4; font-weight: 600; }
+    .country-code { background: #dcebf7; color: var(--navy-mid); font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
+    .eye-btn { width: 32px; height: 32px; border-radius: 9px; background: #fff; border: 1px solid var(--border); color: var(--teal); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+    .captcha-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 9px; }
+    .captcha-row .input-card { margin-bottom: 0; flex: 1; }
+    .captcha-box {
+      background: linear-gradient(135deg, #052242, #0b3c61); color: #fff;
+      border-radius: 14px; padding: 0 14px; display: flex; align-items: center; gap: 7px;
+      font-weight: 900; font-size: 17px; letter-spacing: 2px; cursor: pointer; user-select: none;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.42);
+    }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: 14px; padding: 13px 16px;
+      background: linear-gradient(90deg, #065f46 0%, #059669 50%, #047857 100%);
+      color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.3px;
+      display: flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer;
+      position: relative; overflow: hidden;
+      animation: pulseGlowBlue 2.4s ease-in-out infinite;
+    }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-primary::after, .btn-gold::after, .nav-center-btn::after, .welcome-cta::after {
+      content: ""; position: absolute; top: -15%; left: -80%; width: 52%; height: 130%;
+      background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.48) 50%, rgba(255,255,255,0) 100%);
+      transform: skewX(-22deg); animation: btnShimmer 2.8s infinite; pointer-events: none;
+    }
+    .btn-primary .bolt-circle {
+      width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, 0.22);
+      display: inline-flex; align-items: center; justify-content: center; color: #fde047; font-size: 12px;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.75);
+    }
+
+    .btn-outline {
+      width: 100%; border: 1.5px solid #059669; border-radius: 14px; padding: 11px;
+      background: #fff; color: var(--teal); font-size: 13.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+
+    .btn-gold {
+      background: linear-gradient(90deg, #ffc414, #f59e0b); color: #fff; border: none;
+      border-radius: 12px; padding: 10px 20px; font-weight: 800; font-size: 13.5px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; position: relative; overflow: hidden;
+      animation: pulseGlowGold 2.2s ease-in-out infinite;
+    }
+
+    .auth-footer-link { text-align: center; font-size: 12.5px; font-weight: 600; color: var(--text-muted); margin: 12px 0 6px; }
+    .auth-footer-link a { color: var(--teal); font-weight: 800; cursor: pointer; }
+    .remember-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; margin: 4px 0 10px; color: var(--text-muted); }
+    .remember-row label { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+    .forgot-link { color: var(--teal); font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+
+    .below-fold-features { margin-top: 26px; padding-top: 12px; border-top: 1px dashed #d1fae5; }
+    .feature-card { background: #f0fdf4; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 11px; margin-bottom: 9px; box-shadow: 0 0 12px rgba(52, 211, 153, 0.12); }
+    .feature-card h4 { font-size: 13.5px; font-weight: 800; color: var(--text-dark); margin-bottom: 2px; }
+    .feature-card p { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 9px; }
+    .section-head h3 { font-size: 15px; font-weight: 800; color: var(--text-dark); border-left: 4px solid var(--teal); padding-left: 8px; }
+    .section-head a { font-size: 12.5px; color: var(--teal); font-weight: 800; cursor: pointer; }
+    .step-num-circle { width: 22px; height: 22px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-right: 6px; box-shadow: 0 0 10px rgba(16, 185, 129, 0.45); }
+
+    .balance-card {
+      background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+      border: 1.5px solid #6ee7b7; border-radius: 20px; padding: 16px;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.2), 0 8px 24px rgba(10, 75, 120, 0.08);
+      margin-bottom: 16px;
+    }
+    .bal-top { display: flex; justify-content: space-between; align-items: center; }
+    .bal-label { font-size: 12.5px; color: var(--text-muted); font-weight: 700; }
+    .bal-amount { font-size: 28px; font-weight: 900; color: var(--text-dark); letter-spacing: -0.5px; margin-top: 2px; text-shadow: 0 0 14px rgba(16, 185, 129, 0.22); }
+    .wallet-graphic { width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle, #6ee7b7 0%, #d1fae5 100%); display: flex; align-items: center; justify-content: center; font-size: 25px; color: #059669; box-shadow: 0 0 22px rgba(52, 211, 153, 0.55); }
+    .bal-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px 0; }
+    .bal-stat-box { background: #eaf3fa; border-radius: 13px; padding: 9px; display: flex; align-items: center; gap: 9px; }
+    .bal-stat-box .mini-icon { width: 32px; height: 32px; border-radius: 9px; background: #059669; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 0 12px rgba(5, 150, 105, 0.45); }
+    .bal-stat-box small { display: block; font-size: 10.5px; font-weight: 600; color: var(--text-muted); }
+    .bal-stat-box strong { font-size: 14px; font-weight: 800; color: var(--text-dark); }
+
+    .action-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .action-btn { background: linear-gradient(135deg, #059669, #065f46); color: #fff; border-radius: 14px; padding: 11px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; border: none; text-align: left; box-shadow: 0 0 16px rgba(16, 185, 129, 0.35); }
+    .action-btn.dark { background: linear-gradient(135deg, #065f46, #022c22); }
+    .action-btn .ab-left { display: flex; align-items: center; gap: 9px; }
+    .action-btn .ab-icon { width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center; }
+    .action-btn strong { display: block; font-size: 13.5px; font-weight: 800; }
+    .action-btn small { font-size: 10.5px; font-weight: 600; opacity: 0.88; }
+
+    .plan-title { text-align: center; font-size: 16px; font-weight: 800; color: #047857; margin-bottom: 9px; }
+    .plan-banner { height: 132px; border-radius: 14px; background: linear-gradient(135deg, #064e3b, #059669); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #fff; margin-bottom: 10px; box-shadow: 0 0 20px rgba(5, 150, 105, 0.32); }
+    .plan-badge { position: absolute; top: 9px; left: 9px; background: rgba(6, 40, 77, 0.82); padding: 4px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800; display: flex; align-items: center; gap: 5px; box-shadow: 0 0 12px rgba(52, 211, 153, 0.45); z-index: 2; }
+    .plan-badge.vip { background: var(--gold); color: #fff; box-shadow: 0 0 14px rgba(245, 158, 11, 0.65); }
+    .plan-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .pm-box { background: #f0fdf4; border: 1px solid var(--border); border-radius: 11px; padding: 8px 3px; text-align: center; }
+    .pm-box.highlight { background: #ecfdf5; border-color: #34d399; box-shadow: 0 0 14px rgba(52, 211, 153, 0.35); }
+    .pm-box strong { display: block; font-size: 13px; font-weight: 800; color: var(--text-dark); }
+    .pm-box.highlight strong { color: var(--teal); }
+    .pm-box small { font-size: 9.5px; color: var(--text-muted); font-weight: 800; }
+
+    .qa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+    .qa-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 10px; position: relative; cursor: pointer; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.12); }
+    .qa-card strong { font-size: 13.5px; font-weight: 800; color: var(--text-dark); }
+    .qa-card small { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .qa-badge { position: absolute; top: -6px; right: 9px; background: #059669; color: #fff; font-size: 8.5px; font-weight: 800; padding: 2px 6px; border-radius: 5px; box-shadow: 0 0 10px rgba(52, 211, 153, 0.65); }
+
+    .stats-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-bottom: 12px; }
+    .stat-tile { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 11px 5px; text-align: center; }
+    .stat-tile .st-icon { width: 34px; height: 34px; border-radius: 11px; margin: 0 auto 5px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 15px; box-shadow: 0 0 14px rgba(52, 211, 153, 0.35); }
+    .stat-tile small { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+    .stat-tile strong { font-size: 15px; font-weight: 800; color: var(--text-dark); }
+
+    .money-hero-card { background: linear-gradient(135deg, #064e3b, #059669); color: #fff; border-radius: 18px; padding: 15px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; box-shadow: 0 0 22px rgba(16, 185, 129, 0.38); }
+    .min-box { background: #fff; color: var(--text-dark); padding: 7px 12px; border-radius: 11px; text-align: center; }
+    .min-box small { display: block; font-size: 9.5px; color: var(--teal); font-weight: 800; }
+    .min-box strong { font-size: 16px; font-weight: 900; }
+
+    .amount-big-row { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid #d1fae5; padding-bottom: 8px; margin: 8px 0; }
+    .rupee-badge { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, #ffc414, #f59e0b); color: #fff; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 16px rgba(245, 158, 11, 0.55); }
+    .amount-big-input { border: none; outline: none; font-size: 30px; font-weight: 900; color: var(--text-dark); width: 100%; background: transparent; }
+
+    .chip-row { display: flex; gap: 7px; margin-top: 9px; }
+    .chip-btn { flex: 1; background: #f0fdf4; border: 1.5px solid var(--border); border-radius: 999px; padding: 8px 4px; font-size: 12px; font-weight: 800; color: var(--teal); cursor: pointer; }
+    .amount-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 8px 0 14px; }
+    .amt-pill { background: #fff; border: 1.5px solid var(--border); border-radius: 999px; padding: 10px 4px; text-align: center; font-size: 12.5px; font-weight: 800; color: var(--teal); cursor: pointer; position: relative; }
+    .amt-pill.selected { background: #d1fae5; border-color: var(--teal); }
+    .hot-tag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #fff; font-size: 8px; font-weight: 900; padding: 2px 6px; border-radius: 4px; animation: pulseGlowGold 2s infinite; }
+
+    .channel-card { background: #fff; border: 2px solid var(--teal); border-radius: 15px; padding: 11px; display: flex; align-items: center; justify-content: space-between; position: relative; margin-bottom: 11px; box-shadow: 0 0 18px rgba(5, 150, 105, 0.28); }
+    .rec-tag { position: absolute; top: -8px; right: 11px; background: var(--gold); color: #fff; font-size: 8.5px; font-weight: 900; padding: 2px 6px; border-radius: 4px; }
+    .trust-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .trust-pill { background: #ecfdf5; border: 1px dashed #6ee7b7; border-radius: 10px; padding: 7px 4px; font-size: 10px; font-weight: 800; color: var(--navy-mid); text-align: center; }
+
+    .sticky-pay-bar { background: #064e3b; color: #fff; border-radius: 16px; padding: 12px 15px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 800; cursor: pointer; width: 100%; border: none; position: relative; overflow: hidden; animation: pulseGlowBlue 2.6s ease-in-out infinite; }
+    .sticky-pay-bar:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .scratch-hero { background: #fff; border: 1px solid #6ee7b7; border-radius: 18px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; box-shadow: 0 0 20px rgba(52, 211, 153, 0.22); }
+    .scratch-locked { background: repeating-conic-gradient(from 0deg, #064e3b 0deg 10deg, #047857 10deg 20deg); color: #fff; border-radius: 16px; padding: 24px 16px; text-align: center; margin: 10px 0; position: relative; overflow: hidden; box-shadow: 0 0 24px rgba(16, 185, 129, 0.35); }
+    .scratch-locked::before { content: ""; position: absolute; inset: -60%; background: repeating-conic-gradient(from 0deg, rgba(56,189,248,0.14) 0deg 10deg, transparent 10deg 20deg); animation: spinSlow 18s linear infinite; pointer-events: none; }
+    .scratch-locked > * { position: relative; z-index: 2; }
+
+    .avatar-rays-wrap { position: relative; width: 96px; height: 96px; margin: -58px auto 8px; display: flex; align-items: center; justify-content: center; }
+    .avatar-rays-ring { position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, rgba(253, 224, 71, 0.72) 0deg 8deg, rgba(245, 158, 11, 0.08) 8deg 20deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15px)); mask: radial-gradient(farthest-side, transparent calc(100% - 16px), #000 calc(100% - 15px)); animation: spinSlow 16s linear infinite; pointer-events: none; }
+    .avatar-core { position: relative; width: 68px; height: 68px; border-radius: 50%; background: #fff; border: 3.5px solid #f5b301; display: flex; align-items: center; justify-content: center; font-size: 30px; box-shadow: 0 0 24px rgba(253, 224, 71, 0.75); z-index: 2; overflow: hidden; }
+    .avatar-core img { width: 100%; height: 100%; object-fit: cover; }
+    .avatar-online-dot { position: absolute; right: 2px; bottom: 2px; width: 15px; height: 15px; border-radius: 50%; background: #10b981; border: 2.5px solid #fff; box-shadow: 0 0 10px rgba(16, 185, 129, 0.9); z-index: 3; }
+
+    .sun-aura { position: relative; }
+    .sun-aura::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: radial-gradient(circle, rgba(253,224,71,0.58) 0%, rgba(245,158,11,0.2) 55%, transparent 72%); animation: sunPulse 2.8s ease-in-out infinite; pointer-events: none; }
+
+    .water-tank { position: relative; width: 56px; height: 82px; margin: 0 auto; border: 2.5px solid #6ee7b7; border-radius: 16px; background: linear-gradient(180deg, #f4faff 0%, #d1fae5 100%); overflow: hidden; box-shadow: inset 0 0 10px rgba(5, 150, 105, 0.14), 0 0 14px rgba(52, 211, 153, 0.25); }
+    .water-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(180deg, #34d399 0%, #059669 100%); transition: height 0.6s ease; }
+    .water-fill::before { content: ""; position: absolute; top: -8px; left: -50%; width: 200%; height: 16px; border-radius: 42%; background: rgba(255, 255, 255, 0.55); animation: waveSlide 3.1s linear infinite; }
+    .water-fill::after { content: ""; position: absolute; top: -5px; left: -50%; width: 200%; height: 12px; border-radius: 45%; background: rgba(125, 211, 252, 0.65); animation: waveSlide 4.4s linear infinite reverse; }
+
+    .code-box { border: 1.5px dashed #34d399; border-radius: 13px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; background: #f8fbff; margin-bottom: 9px; box-shadow: 0 0 14px rgba(52, 211, 153, 0.2); }
+    .code-text { font-size: 20px; font-weight: 900; letter-spacing: 5px; color: var(--text-dark); }
+    .copy-pill { background: linear-gradient(135deg, #059669, #064e3b); color: #fff; border: none; border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: 0 0 12px rgba(16, 185, 129, 0.45); }
+    .social-row { display: flex; gap: 8px; justify-content: flex-end; }
+    .social-btn { width: 34px; height: 34px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer; box-shadow: 0 0 12px rgba(0, 0, 0, 0.18); }
+
+    .team-member-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .team-member-item {
+      background: #f0fdf4;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+    }
+    .team-member-item strong { color: var(--text-dark); display: block; font-size: 13px; }
+    .team-member-item small { color: var(--text-muted); font-weight: 600; }
+
+    .menu-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-left { display: flex; align-items: center; gap: 11px; }
+    .menu-left h4 { font-size: 14px; font-weight: 800; color: var(--text-dark); }
+    .menu-left p { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+
+    .milestone-row { background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 11px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+    .milestone-bar { height: 6px; background: #d1fae5; border-radius: 999px; margin-top: 5px; width: 135px; overflow: hidden; }
+    .milestone-reward { text-align: right; background: #f0f6fb; padding: 7px 10px; border-radius: 11px; min-width: 80px; }
+    .milestone-reward small { display: block; font-size: 9px; color: var(--text-muted); font-weight: 800; }
+    .milestone-reward strong { font-size: 15px; font-weight: 900; color: var(--teal); }
+
+    .faq-item { background: #fff; border: 1px solid var(--border); border-radius: 13px; margin-bottom: 8px; overflow: hidden; }
+    .faq-q { padding: 11px 13px; font-size: 13px; font-weight: 800; color: var(--text-dark); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .faq-a { display: none; padding: 0 13px 11px; font-size: 12px; font-weight: 600; color: var(--text-muted); line-height: 1.5; }
+    .faq-item.open .faq-a { display: block; }
+
+    .filter-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .filter-chip { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--border); font-size: 12px; font-weight: 800; color: var(--navy-mid); white-space: nowrap; cursor: pointer; }
+    .filter-chip.active { background: var(--navy-dark); color: #fff; border-color: var(--navy-dark); }
+
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: flex-end; padding: 7px 6px 9px; z-index: 50; box-shadow: 0 -6px 24px rgba(6, 40, 77, 0.12); }
+    .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 10.5px; color: var(--text-muted); font-weight: 700; cursor: pointer; gap: 3px; flex: 1; }
+    .nav-item.active { color: var(--teal); font-weight: 800; text-shadow: 0 0 12px rgba(16, 185, 129, 0.35); }
+    .nav-center-btn { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #34d399, #047857); color: #fff; border: 4px solid #fff; margin-top: -24px; display: flex; align-items: center; justify-content: center; font-size: 19px; position: relative; overflow: hidden; animation: navHalo 2.2s ease-in-out infinite; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(6, 28, 51, 0.62); backdrop-filter: blur(6px); display: none; align-items: flex-end; justify-content: center; z-index: 120; }
+    .modal-overlay.open { display: flex; }
+    .modal-overlay.center-modal { align-items: center; padding: 18px; }
+    .modal-sheet { width: 100%; max-width: 430px; background: #fff; border-radius: 24px 24px 0 0; padding: 14px 18px 24px; }
+    .drag-handle { width: 40px; height: 4px; background: #cbd5e1; border-radius: 999px; margin: 0 auto 12px; }
+    .step-card { background: #f1f6fb; border-radius: 13px; padding: 11px; display: flex; align-items: center; gap: 11px; margin-bottom: 9px; }
+    .step-num { width: 26px; height: 26px; border-radius: 8px; background: #059669; color: #fff; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .share-row { display: flex; align-items: center; justify-content: space-between; background: #f0fdf4; border-radius: 13px; padding: 11px 13px; margin-bottom: 9px; cursor: pointer; }
+
+    .welcome-card { width: 100%; max-width: 382px; border-radius: 28px; overflow: hidden; background: #fff; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 32px rgba(52, 211, 153, 0.45); position: relative; }
+    .welcome-top { background: radial-gradient(circle at 50% 35%, rgba(52, 211, 153, 0.45), transparent 62%), linear-gradient(180deg, #064e3b 0%, #059669 100%); color: #fff; padding: 24px 18px 22px; text-align: center; position: relative; }
+    .welcome-close { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.16); color: #fff; font-size: 15px; cursor: pointer; }
+    .welcome-bolt-orb { width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 12px; background: radial-gradient(circle at 35% 30%, #d1fae5 0%, #34d399 55%, #047857 100%); display: flex; align-items: center; justify-content: center; font-size: 34px; color: #fff; box-shadow: 0 0 28px rgba(52, 211, 153, 0.9), 0 0 60px rgba(16, 185, 129, 0.55); animation: sunPulse 2.6s ease-in-out infinite; }
+    .welcome-body { padding: 16px; }
+    .welcome-perk { display: flex; align-items: center; gap: 12px; background: #f0fdf4; border: 1px solid #d1fae5; border-radius: 16px; padding: 11px 12px; margin-bottom: 9px; }
+    .welcome-perk strong { display: block; font-size: 13.5px; color: var(--text-dark); }
+    .welcome-perk small { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .welcome-cta { width: 100%; border: none; border-radius: 15px; padding: 13px 16px; background: linear-gradient(90deg, #065f46 0%, #059669 55%, #059669 100%); color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; position: relative; overflow: hidden; margin-top: 6px; animation: pulseGlowBlue 2.3s ease-in-out infinite; }
+
+    .wd-dark-card {
+      background: linear-gradient(145deg, #062235 0%, #09324b 65%, #07263b 100%);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 16px;
+      padding: 15px 16px;
+      margin-bottom: 12px;
+      color: #e6f4ff;
+      box-shadow: 0 10px 26px rgba(3, 18, 30, 0.35);
+    }
+    .wd-dark-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .wd-dark-type {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: #a7f3d0;
+    }
+    .wd-dark-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    .wd-dark-status {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .wd-dark-status.pending {
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .wd-dark-status.processing {
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #34d399;
+      background: rgba(5, 150, 105, 0.18);
+    }
+    .wd-dark-status.rejected {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.18);
+    }
+    .wd-dark-amt {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -0.4px;
+      margin-bottom: 10px;
+    }
+    .wd-dark-amt .rupee {
+      color: #22c55e;
+      margin-right: 2px;
+    }
+    .wd-dark-mid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #9ec5dc;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .wd-dark-bank-pill {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .wd-dark-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 11px;
+      font-weight: 700;
+      color: #94b8cf;
+    }
+    .wd-dark-foot span strong {
+      color: #34d399;
+      font-weight: 800;
+    }
+    .empty-state { text-align: center; padding: 34px 16px; }
+    .empty-icon { width: 64px; height: 64px; border-radius: 18px; background: #eef6fc; color: var(--teal); display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 10px; box-shadow: 0 0 18px rgba(52, 211, 153, 0.25); }
+
+    .floating-support { position: fixed; right: 18px; bottom: 80px; width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; z-index: 60; cursor: pointer; animation: pulseGreenRing 2s infinite; }
+
+    @keyframes floatBokeh { 0%, 100% { transform: translateY(0px) scale(1); opacity: 0.78; } 50% { transform: translateY(-10px) scale(1.18); opacity: 1; } }
+    @keyframes btnShimmer { 0% { left: -80%; } 55%, 100% { left: 135%; } }
+    @keyframes pulseGlowBlue { 0%, 100% { box-shadow: 0 6px 18px rgba(7, 89, 133, 0.38), 0 0 18px rgba(52, 211, 153, 0.45); } 50% { box-shadow: 0 8px 28px rgba(52, 211, 153, 0.75), 0 0 0 6px rgba(52, 211, 153, 0); } }
+    @keyframes pulseGlowGold { 0%, 100% { box-shadow: 0 6px 16px rgba(245, 158, 11, 0.42), 0 0 18px rgba(253, 224, 71, 0.55); } 50% { box-shadow: 0 8px 26px rgba(253, 224, 71, 0.8), 0 0 0 7px rgba(251, 191, 36, 0); } }
+    @keyframes pulseGreenRing { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); } 70% { box-shadow: 0 0 0 13px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes sunPulse { 0%, 100% { transform: scale(0.96); opacity: 0.82; } 50% { transform: scale(1.09); opacity: 1; } }
+    @keyframes navHalo { 0%, 100% { box-shadow: 0 0 0 4px #fff, 0 0 16px rgba(52, 211, 153, 0.75); } 50% { box-shadow: 0 0 0 4px #fff, 0 0 28px rgba(52, 211, 153, 1); } }
+    @keyframes waveSlide { 0% { transform: translateX(0); } 100% { transform: translateX(25%); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- 1. AUTH SCREEN (SIGN UP / LOG IN) -->
+    <section id="screen-auth" class="screen active">
+      <div class="hero-bg auth-hero">
+        <div class="top-bar">
+          <div class="pill-badge"><i class="fa-solid fa-bolt" style="color:#fde047;"></i> Smart Bazaar</div>
+          <div class="pill-badge" onclick="showScreen('screen-support')"><i class="fa-regular fa-circle-question"></i> Help</div>
+        </div>
+        <div class="brand-row">
+          <div class="brand-logo"><i class="fa-solid fa-solar-panel" style="color:#f5b301;"></i></div>
+          <div>
+            <div class="brand-title">Smart Bazaar</div>
+            <div class="brand-sub"><i class="fa-solid fa-circle" style="color:#f5b301;font-size:7px;"></i> Clean energy · Daily rewards</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet white-sheet auth-sheet">
+        <div class="seg-tabs">
+          <div id="tab-signup" class="seg-tab active" onclick="switchAuthTab('signup')"><i class="fa-solid fa-user-plus"></i> Sign Up</div>
+          <div id="tab-login" class="seg-tab" onclick="switchAuthTab('login')"><i class="fa-solid fa-right-to-bracket"></i> Log In</div>
+        </div>
+
+        <div id="form-signup">
+          <h2 class="auth-heading">Create your <span>Smart Bazaar account</span></h2>
+          <p class="auth-sub">Start earning with clean energy in under a minute</p>
+
+          <div class="input-card"><div class="input-icon"><i class="fa-solid fa-mobile-screen"></i></div><div class="input-body"><span class="input-label">Mobile Number</span><div style="display:flex;gap:7px;align-items:center;"><span class="country-code">+91</span><input id="su-phone" class="input-field" type="tel" placeholder="10-digit mobile number" maxlength="10" /></div></div></div>
+          <div class="input-card"><div class="input-icon"><i class="fa-solid fa-lock"></i></div><div class="input-body"><span class="input-label">Password</span><input id="su-pass" class="input-field" type="password" placeholder="Create a password" /></div><button type="button" class="eye-btn" onclick="togglePass('su-pass')"><i class="fa-regular fa-eye"></i></button></div>
+          <div class="input-card"><div class="input-icon"><i class="fa-solid fa-shield-halved"></i></div><div class="input-body"><span class="input-label">Confirm Password</span><input id="su-cpass" class="input-field" type="password" placeholder="Re-enter password" /></div><button type="button" class="eye-btn" onclick="togglePass('su-cpass')"><i class="fa-regular fa-eye"></i></button></div>
+          <div class="captcha-row"><div class="input-card"><div class="input-icon gold"><i class="fa-solid fa-bolt"></i></div><div class="input-body"><span class="input-label">Verification Code</span><input id="su-captcha" class="input-field" type="text" placeholder="Enter 4-digit code" maxlength="4" /></div></div><div class="captcha-box" onclick="refreshCaptcha()"><span id="captcha-code">5779</span><i class="fa-solid fa-rotate-right" style="font-size:13px;"></i></div></div>
+          <div class="input-card"><div class="input-icon"><i class="fa-solid fa-user-group"></i></div><div class="input-body"><span class="input-label">Invitation Code <span>(from your referrer)</span></span><input id="su-invite" class="input-field" type="text" placeholder="Enter referral code" /></div></div>
+
+          <button type="button" class="btn-primary" onclick="handleSignup()">ACTIVATE ACCOUNT <span class="bolt-circle"><i class="fa-solid fa-bolt"></i></span></button>
+          <p class="auth-footer-link">Already have an account? <a onclick="switchAuthTab('login')">Log in</a></p>
+        </div>
+
+        <div id="form-login" style="display:none;">
+          <h2 class="auth-heading">Welcome <span>back</span></h2>
+          <p class="auth-sub">Log in to continue to your Smart Bazaar account</p>
+
+          <div class="input-card"><div class="input-icon"><i class="fa-solid fa-mobile-screen"></i></div><div class="input-body"><span class="input-label">Mobile Number</span><div style="display:flex;gap:7px;align-items:center;"><span class="country-code">+91</span><input id="li-phone" class="input-field" type="tel" placeholder="Registered mobile number" maxlength="10" /></div></div></div>
+          <div class="input-card"><div class="input-icon gold"><i class="fa-solid fa-lock"></i></div><div class="input-body"><span class="input-label">Password</span><input id="li-pass" class="input-field" type="password" placeholder="Enter your password" /></div><button type="button" class="eye-btn" onclick="togglePass('li-pass')"><i class="fa-regular fa-eye"></i></button></div>
+          <div class="remember-row"><label><input id="li-remember" type="checkbox" checked /> Remember me</label><span class="forgot-link" onclick="openModal('modal-forgot')"><i class="fa-solid fa-circle-question" style="color:#f5b301;"></i> Forgot password?</span></div>
+          <button type="button" class="btn-primary" onclick="handleLogin()">LOG IN <span class="bolt-circle"><i class="fa-solid fa-bolt"></i></span></button>
+          <p class="auth-footer-link">New to Smart Bazaar? <a onclick="switchAuthTab('signup')">Create an account</a></p>
+        </div>
+
+        <div class="below-fold-features">
+          <div class="feature-card"><div class="input-icon gold"><i class="fa-solid fa-solar-panel"></i></div><div><h4>Solar Investment Plans</h4><p>Clean energy plans starting from ₹250.00</p></div></div>
+          <div class="feature-card"><div class="input-icon"><i class="fa-solid fa-bolt"></i></div><div><h4>Fast Daily Returns</h4><p>Earn energy credits every single day</p></div></div>
+          <div class="feature-card"><div class="input-icon green"><i class="fa-solid fa-shield-halved"></i></div><div><h4>100% Safe &amp; Secure</h4><p>Your funds are fully protected</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HOME DASHBOARD -->
+    <section id="screen-home" class="screen">
+      <div class="hero-bg" style="padding-bottom:28px;">
+        <div class="top-bar" style="margin-bottom:6px;">
+          <div class="brand-row">
+            <div class="brand-logo" style="width:42px;height:42px;font-size:20px;"><i class="fa-solid fa-solar-panel" style="color:#f5b301;"></i></div>
+            <div>
+              <div class="brand-title" style="font-size:17px;">Smart Bazaar</div>
+              <div class="brand-sub" id="home-greeting" style="font-size:11.5px;">⚡ Hello, User</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:7px;">
+            <div class="circle-btn white" onclick="showScreen('screen-activity')"><i class="fa-solid fa-bell"></i><span class="notif-dot">1</span></div>
+            <div class="circle-btn white" onclick="showScreen('screen-support')"><i class="fa-solid fa-paper-plane"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="balance-card">
+          <div class="bal-top">
+            <div><div class="bal-label">• Total balance <i class="fa-regular fa-eye" style="margin-left:5px;"></i></div><div class="bal-amount" id="home-bal">₹0.00</div></div>
+            <div class="wallet-graphic"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bal-stats">
+            <div class="bal-stat-box"><div class="mini-icon"><i class="fa-solid fa-wallet"></i></div><div><small>Total deposit</small><strong id="home-deposit">₹0</strong></div></div>
+            <div class="bal-stat-box"><div class="mini-icon"><i class="fa-regular fa-clock"></i></div><div><small>Payout time</small><strong>1–3 hrs</strong></div></div>
+          </div>
+          <div class="action-btns">
+            <button type="button" class="action-btn" onclick="showScreen('screen-recharge')"><div class="ab-left"><div class="ab-icon"><i class="fa-solid fa-plus"></i></div><div><strong>Recharge</strong><small>Add money</small></div></div><i class="fa-solid fa-chevron-right"></i></button>
+            <button type="button" class="action-btn dark" onclick="showScreen('screen-withdraw')"><div class="ab-left"><div class="ab-icon"><i class="fa-solid fa-building-columns"></i></div><div><strong>Withdraw</strong><small>To bank</small></div></div><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>Featured Plan</h3><a onclick="showScreen('screen-products')">View all &gt;</a></div>
+        <div class="card">
+          <div class="plan-title">Offer Plan–Daily Withdrawal</div>
+          <div class="plan-banner"><span class="plan-badge"><i class="fa-solid fa-bolt"></i> FEATURED</span><i class="fa-solid fa-solar-panel" style="font-size:56px;opacity:0.9;"></i></div>
+          <div class="plan-metrics">
+            <div class="pm-box"><strong>₹720</strong><small>PRICE</small></div>
+            <div class="pm-box highlight"><strong>₹4,354</strong><small>DAILY</small></div>
+            <div class="pm-box"><strong>2</strong><small>DAYS</small></div>
+            <div class="pm-box"><strong>₹8,708</strong><small>TOTAL</small></div>
+          </div>
+          <button type="button" class="btn-primary" onclick="buyPlan('offer720')"><i class="fa-solid fa-bolt"></i> Buy now (₹720)</button>
+        </div>
+
+        <div class="section-head"><h3>Quick Access</h3></div>
+        <div class="qa-grid">
+          <div class="qa-card" onclick="showScreen('screen-rewards')"><span class="qa-badge">NEW</span><div class="input-icon"><i class="fa-solid fa-gift"></i></div><div><strong>Check-In</strong><small>Daily reward</small></div></div>
+          <div class="qa-card" onclick="showScreen('screen-rewards')"><div class="input-icon"><i class="fa-solid fa-list-check"></i></div><div><strong>Tasks</strong><small>Complete &amp; earn</small></div></div>
+          <div class="qa-card" onclick="showScreen('screen-team')"><div class="input-icon"><i class="fa-solid fa-user-plus"></i></div><div><strong>Refer</strong><small>Invite friends</small></div></div>
+          <div class="qa-card" onclick="showScreen('screen-activity')"><div class="input-icon"><i class="fa-solid fa-receipt"></i></div><div><strong>Records</strong><small>History</small></div></div>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <div class="nav-item active" onclick="showScreen('screen-home')"><i class="fa-solid fa-house"></i>Home</div>
+        <div class="nav-item" onclick="showScreen('screen-products')"><i class="fa-solid fa-box"></i>Products</div>
+        <div class="nav-item" onclick="showScreen('screen-scratch')"><div class="nav-center-btn"><i class="fa-solid fa-bolt"></i></div>Scratch Card</div>
+        <div class="nav-item" onclick="showScreen('screen-team')"><i class="fa-solid fa-users"></i>Team</div>
+        <div class="nav-item" onclick="showScreen('screen-account')"><i class="fa-solid fa-user"></i>My</div>
+      </nav>
+    </section>
+
+    <div class="floating-support" onclick="showScreen('screen-support')" title="Support"><i class="fa-solid fa-headset"></i></div>
+
+    <!-- 3. ADD MONEY / RECHARGE -->
+    <section id="screen-recharge" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-home')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> Add Money</div><button type="button" class="circle-btn" onclick="showScreen('screen-activity')"><i class="fa-solid fa-clock-rotate-left"></i></button></div></div>
+      <div class="sheet">
+        <div class="money-hero-card"><div><small style="font-size:10.5px;font-weight:700;opacity:0.88;">RECHARGE BALANCE</small><div id="rec-hero-bal" style="font-size:25px;font-weight:900;">₹0.00</div></div><div class="min-box"><small>MIN. RECHARGE</small><strong>₹250</strong></div></div>
+        <div class="card">
+          <div style="font-size:11.5px;font-weight:800;color:var(--text-muted);">HOW MUCH TO ADD?</div>
+          <div class="amount-big-row"><div class="rupee-badge">₹</div><input id="recharge-input" class="amount-big-input" type="number" value="720" oninput="updateRechargeDisplay(this.value)" /></div>
+          <small style="color:var(--text-muted);font-weight:600;font-size:11.5px;">• Type an amount or tap one below</small>
+          <div class="chip-row"><button type="button" class="chip-btn" onclick="setRecharge(500)">+ ₹500</button><button type="button" class="chip-btn" onclick="setRecharge(1000)">+ ₹1,000</button><button type="button" class="chip-btn" onclick="setRecharge(2000)">+ ₹2,000</button></div>
+        </div>
+        <div class="section-head"><h3>Choose amount</h3></div>
+        <div class="amount-grid">
+          <div class="amt-pill" onclick="setRecharge(720)">₹720</div><div class="amt-pill" onclick="setRecharge(285)">₹285</div><div class="amt-pill" onclick="setRecharge(520)"><span class="hot-tag">HOT</span>₹520</div><div class="amt-pill" onclick="setRecharge(1000)">₹1,000</div>
+          <div class="amt-pill" onclick="setRecharge(2000)">₹2,000</div><div class="amt-pill" onclick="setRecharge(4785)">₹4,785</div><div class="amt-pill" onclick="setRecharge(5785)">₹5,785</div><div class="amt-pill" onclick="setRecharge(6785)">₹6,785</div>
+        </div>
+        <div class="section-head"><h3>Payment channel</h3></div>
+        <div class="channel-card"><span class="rec-tag">RECOMMENDED</span><div style="display:flex;align-items:center;gap:10px;"><div class="input-icon gold"><i class="fa-solid fa-bolt"></i></div><div><strong style="font-size:14px;font-weight:800;">Channel A</strong><small style="display:block;font-size:11.5px;font-weight:600;color:var(--text-muted);">WatchPay Fast lane</small></div></div><i class="fa-solid fa-circle-dot" style="color:var(--teal);font-size:20px;"></i></div>
+        <div class="trust-row"><div class="trust-pill">⚡ Instant credit</div><div class="trust-pill">✓ Zero charges</div><div class="trust-pill">🛡 Fully secure</div></div>
+        <button type="button" id="pay-continue-btn" class="sticky-pay-bar" onclick="handleRechargeContinue()"><span>Continue to pay</span><span style="background:rgba(255,255,255,0.16);padding:5px 12px;border-radius:9px;" id="pay-btn-amt">₹720 &gt;</span></button>
+      </div>
+    </section>
+
+    <!-- 4. CASH OUT / WITHDRAW & HISTORY -->
+    <section id="screen-withdraw" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-home')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> Cash Out</div><button type="button" class="circle-btn" onclick="showScreen('screen-support')"><i class="fa-solid fa-headset"></i></button></div></div>
+      <div class="sheet">
+        <div class="seg-tabs"><div id="tab-wd-form" class="seg-tab active" onclick="switchWithdrawTab('form')"><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw</div><div id="tab-wd-history" class="seg-tab" onclick="switchWithdrawTab('history')"><i class="fa-solid fa-clock-rotate-left"></i> History</div></div>
+        <div id="wd-form-view">
+          <div class="card" style="text-align:center;">
+            <span class="pill-badge" style="background:#ecfdf5;color:var(--teal);border:none;font-size:10.5px;font-weight:800;box-shadow:none;">⚡ ENTER CASH OUT AMOUNT</span>
+            <div class="amount-big-row" style="justify-content:center;"><div class="rupee-badge">₹</div><input id="withdraw-input" class="amount-big-input" style="max-width:150px;text-align:center;" type="number" value="0" /></div>
+            <div style="font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Available <strong id="wd-avail-bal" style="color:var(--text-dark);">₹0.00</strong> <span class="country-code" style="background:var(--teal);color:#fff;cursor:pointer;" onclick="setMaxWithdraw()">MAX</span></div>
+            <small style="color:var(--teal);font-weight:700;font-size:11px;">• You need at least ₹120 to cash out</small>
+          </div>
+          <div class="feature-card" style="justify-content:space-between;cursor:pointer;" onclick="openBankModal()"><div style="display:flex;align-items:center;gap:11px;"><div class="input-icon gold"><i class="fa-solid fa-plus"></i></div><div><small id="wd-bank-sub" style="font-size:10.5px;font-weight:600;color:var(--text-muted);">Required before withdrawal</small><h4 id="wd-bank-title">Add bank account</h4></div></div><strong style="color:var(--teal);font-size:12.5px;font-weight:800;">Add &gt;</strong></div>
+          <div class="section-head"><h3>Payout summary</h3><a>• LIVE</a></div>
+          <div class="stats-3"><div class="stat-tile"><small>Requested</small><strong id="wd-sum-req">₹0.00</strong></div><div class="stat-tile"><small>Fee 0%</small><strong style="color:var(--gold);">-₹0.00</strong></div><div class="stat-tile" style="background:#ecfdf5;border-color:#6ee7b7;"><small>You get</small><strong id="wd-sum-get" style="color:var(--teal);">₹0.00</strong></div></div>
+          <div class="card"><h4 style="font-size:13.5px;font-weight:800;margin-bottom:8px;color:var(--text-dark);">Withdrawal Rules</h4><p style="font-size:12px;font-weight:600;color:var(--text-muted);line-height:1.85;">• Daily window: <strong style="color:var(--text-dark);">00:00 – 23:59</strong><br />• Minimum: <strong style="color:var(--text-dark);">₹120</strong><br />• Fee: <strong style="color:var(--text-dark);">0%</strong><br />• 1 withdrawal per 24 hours<br />• Processed in <strong style="color:var(--text-dark);">12–24 hours</strong></p></div>
+          <button type="button" class="sticky-pay-bar" onclick="handleWithdrawSubmit()"><span>Cash out</span><span style="background:rgba(255,255,255,0.16);padding:5px 12px;border-radius:9px;">Submit &gt;</span></button>
+        </div>
+        <div id="wd-history-view" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- 5. PRODUCTS (NORMAL & VIP PLANS) -->
+    <section id="screen-products" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-home')"><i class="fa-solid fa-arrow-left"></i></button><div style="text-align:center;"><div style="font-size:17px;font-weight:800;">Solar Investment Plans</div><div style="font-size:11px;font-weight:600;opacity:0.88;">⚡ Choose your energy plan</div></div><button type="button" class="circle-btn" onclick="showScreen('screen-orders')"><i class="fa-solid fa-clock-rotate-left"></i></button></div></div>
+      <div class="sheet">
+        <div class="seg-tabs"><div id="tab-normal" class="seg-tab active-teal" onclick="switchPlanTab('normal')"><i class="fa-solid fa-solar-panel"></i> Normal Plans</div><div id="tab-vip" class="seg-tab" onclick="switchPlanTab('vip')"><i class="fa-solid fa-crown" style="color:#f5b301;"></i> VIP Plans</div></div>
+        <div id="plans-normal"><div class="card"><div class="plan-title">Offer Plan–Daily Withdrawal</div><div class="plan-banner"><span class="plan-badge"><i class="fa-solid fa-bolt"></i> SOLAR</span><i class="fa-solid fa-solar-panel" style="font-size:56px;"></i></div><div class="plan-metrics"><div class="pm-box"><strong>₹720</strong><small>PRICE</small></div><div class="pm-box highlight"><strong>₹4,354</strong><small>DAILY</small></div><div class="pm-box"><strong>2</strong><small>DAYS</small></div><div class="pm-box"><strong>₹8,708</strong><small>TOTAL</small></div></div><button type="button" class="btn-primary" onclick="buyPlan('offer720')">⚡ Buy now (₹720)</button></div></div>
+        <div id="plans-vip" style="display:none;"><div class="card"><div class="plan-title">Vip Special – Daily Withdrawal</div><div class="plan-banner"><span class="plan-badge vip"><i class="fa-solid fa-crown"></i> VIP</span><i class="fa-solid fa-bolt" style="font-size:56px;color:#fde047;"></i></div><div class="plan-metrics"><div class="pm-box"><strong>₹600</strong><small>PRICE</small></div><div class="pm-box highlight"><strong>₹3,806</strong><small>DAILY</small></div><div class="pm-box"><strong>2</strong><small>DAYS</small></div><div class="pm-box"><strong>₹7,612</strong><small>TOTAL</small></div></div><button type="button" class="btn-primary" onclick="buyPlan('vip600')">👑 Buy now (₹600)</button></div></div>
+      </div>
+      <nav class="bottom-nav"><div class="nav-item" onclick="showScreen('screen-home')"><i class="fa-solid fa-house"></i>Home</div><div class="nav-item active" onclick="showScreen('screen-products')"><i class="fa-solid fa-box"></i>Products</div><div class="nav-item" onclick="showScreen('screen-scratch')"><div class="nav-center-btn"><i class="fa-solid fa-bolt"></i></div>Scratch Card</div><div class="nav-item" onclick="showScreen('screen-team')"><i class="fa-solid fa-users"></i>Team</div><div class="nav-item" onclick="showScreen('screen-account')"><i class="fa-solid fa-user"></i>My</div></nav>
+    </section>
+
+    <!-- 6. SCRATCH & WIN -->
+    <section id="screen-scratch" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-home')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> Scratch &amp; Win</div><div class="pill-badge"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> 0</div></div></div>
+      <div class="sheet">
+        <div class="scratch-hero"><div><small style="color:var(--teal);font-weight:800;font-size:9.5px;">• NO CARDS LEFT</small><h3 style="font-size:16px;font-weight:800;margin:3px 0;color:var(--text-dark);">Scratch cards with every purchase</h3><span class="country-code" style="display:inline-block;margin:3px 0;">⚡ Win ₹10 – ₹50</span><p style="font-size:11.5px;font-weight:600;color:var(--text-muted);margin-top:3px;">1 card for every product you buy</p></div><div class="input-icon gold sun-aura" style="width:54px;height:54px;font-size:24px;"><i class="fa-solid fa-sun"></i></div></div>
+        <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:13.5px;font-weight:800;">⚡ Your scratch card</strong><span style="font-size:11.5px;color:var(--text-muted);font-weight:800;">Cards left: 0</span></div><div class="scratch-locked"><div class="input-icon" style="margin:0 auto 9px;background:rgba(255,255,255,0.14);"><i class="fa-solid fa-lock"></i></div><h3 style="font-weight:800;margin-bottom:5px;font-size:16px;">No scratch cards left</h3><p style="font-size:12px;font-weight:600;opacity:0.88;margin-bottom:12px;">Buy any product and get a free scratch card instantly.</p><button type="button" class="btn-gold" onclick="showScreen('screen-products')"><i class="fa-solid fa-bolt"></i> Buy a product</button></div><div style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Each product purchase adds <strong style="color:var(--text-dark);">1 scratch card</strong> here.</div></div>
+        <div class="stats-3"><div class="stat-tile"><div class="st-icon" style="background:var(--gold);"><i class="fa-solid fa-trophy"></i></div><small>Total won</small><strong>₹0</strong></div><div class="stat-tile"><div class="st-icon" style="background:var(--teal);"><i class="fa-solid fa-bolt"></i></div><small>Cards used</small><strong>0</strong></div><div class="stat-tile"><div class="st-icon" style="background:#059669;"><i class="fa-solid fa-sun"></i></div><small>Cards left</small><strong>0</strong></div></div>
+      </div>
+      <nav class="bottom-nav"><div class="nav-item" onclick="showScreen('screen-home')"><i class="fa-solid fa-house"></i>Home</div><div class="nav-item" onclick="showScreen('screen-products')"><i class="fa-solid fa-box"></i>Products</div><div class="nav-item active" onclick="showScreen('screen-scratch')"><div class="nav-center-btn"><i class="fa-solid fa-bolt"></i></div>Scratch Cards</div><div class="nav-item" onclick="showScreen('screen-team')"><i class="fa-solid fa-users"></i>Network</div><div class="nav-item" onclick="showScreen('screen-account')"><i class="fa-solid fa-user"></i>Account</div></nav>
+    </section>
+
+    <!-- 7. MY NETWORK / TEAM -->
+    <section id="screen-team" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-home')"><i class="fa-solid fa-chevron-left"></i></button><div style="text-align:center;"><div style="font-size:17px;font-weight:800;"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> My Network</div><div style="font-size:11px;font-weight:600;opacity:0.88;">Grow your team, grow your earnings</div></div><button type="button" class="circle-btn" onclick="openModal('modal-share')"><i class="fa-solid fa-share-nodes"></i></button></div></div>
+      <div class="sheet">
+        <div class="card" style="background:linear-gradient(135deg,#eef6fc,#fff);display:flex;justify-content:space-between;align-items:center;"><div><small style="font-size:10px;font-weight:800;color:var(--teal);">⚡ COMMISSION EARNED</small><div id="team-comm-earned" style="font-size:26px;font-weight:900;color:var(--text-dark);margin:3px 0;">₹0</div><span class="country-code" style="background:var(--teal);color:#fff;">10%</span> <small style="color:var(--text-muted);font-weight:700;">on every recharge</small></div><div class="input-icon gold sun-aura" style="width:54px;height:54px;border-radius:50%;font-size:24px;"><i class="fa-solid fa-sun"></i></div></div>
+        <div class="stats-3"><div class="stat-tile"><i class="fa-solid fa-users" style="color:var(--teal);"></i><strong id="team-total-partners" style="display:block;">0</strong><small>Partners</small></div><div class="stat-tile"><i class="fa-solid fa-solar-panel" style="color:var(--gold);"></i><strong id="team-total-volume" style="display:block;color:var(--gold);">₹0</strong><small>Team volume</small></div><div class="stat-tile"><i class="fa-solid fa-bolt" style="color:var(--cyan);"></i><strong id="team-you-earned" style="display:block;color:var(--teal);">₹0</strong><small>You earned</small></div></div>
+        <div class="section-head"><h3><span class="step-num-circle">1</span>Share your code</h3></div>
+        <div class="card">
+          <div class="code-box"><span id="team-ref-code" class="code-text">7020</span><button type="button" class="copy-pill" onclick="copyReferralLink()"><i class="fa-regular fa-copy"></i> Copy</button></div>
+          <div style="display:flex;align-items:center;gap:8px;background:#f0fdf4;padding:8px 10px;border-radius:10px;font-size:11px;font-weight:600;color:var(--text-muted);margin-bottom:9px;">
+            <i class="fa-solid fa-link" style="color:var(--teal);"></i>
+            <span id="team-ref-link" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">https://smartbazaar.vercel.app/?ref=7020</span>
+            <i class="fa-regular fa-copy" style="color:var(--teal);cursor:pointer;" onclick="copyReferralLink()"></i>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;"><small style="color:var(--text-muted);font-weight:700;">Share via</small><div class="social-row"><div class="social-btn" style="background:#10b981;" onclick="openModal('modal-share')"><i class="fa-brands fa-whatsapp"></i></div><div class="social-btn" style="background:#10b981;" onclick="openModal('modal-share')"><i class="fa-brands fa-telegram"></i></div><div class="social-btn" style="background:#2563eb;" onclick="openModal('modal-share')"><i class="fa-brands fa-facebook-f"></i></div><div class="social-btn" style="background:var(--navy-mid);" onclick="openModal('modal-share')"><i class="fa-solid fa-ellipsis"></i></div></div></div>
+        </div>
+        <div class="section-head"><h3><span class="step-num-circle">2</span>Your team</h3></div>
+        <div class="seg-tabs">
+          <div id="team-tab-1" class="seg-tab active" onclick="switchTeamLvl(this, '1', '10%')">⚡ Level 1</div>
+          <div id="team-tab-2" class="seg-tab" onclick="switchTeamLvl(this, '2', '5%')">Level 2</div>
+          <div id="team-tab-3" class="seg-tab" onclick="switchTeamLvl(this, '3', '2%')">Level 3</div>
+        </div>
+        <div class="card" style="display:flex;gap:12px;align-items:center;">
+          <div style="text-align:center;min-width:66px;">
+            <div class="water-tank"><div id="waterFill" class="water-fill"></div></div>
+            <strong id="milestoneLabel" style="font-size:12px;font-weight:800;display:block;margin-top:5px;">0/20</strong>
+            <small style="font-size:8.5px;font-weight:800;color:var(--text-muted);">MILESTONE</small>
+          </div>
+          <div style="flex:1;">
+            <h4 id="lvl-title" style="font-size:14px;font-weight:800;color:var(--text-dark);">☀ Level 1 partners</h4>
+            <p id="lvl-desc" style="font-size:11px;font-weight:600;color:var(--text-muted);margin:3px 0 7px;">People at level 1 who joined with your code · 10% commission</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+              <div style="background:#f0fdf4;padding:7px;border-radius:9px;"><small style="font-size:9.5px;font-weight:700;color:var(--text-muted);">Members</small><strong id="lvl-members-count" style="display:block;font-weight:800;">0</strong></div>
+              <div style="background:#f0fdf4;padding:7px;border-radius:9px;"><small style="font-size:9.5px;font-weight:700;color:var(--text-muted);">Recharge</small><strong id="lvl-recharge-sum" style="display:block;font-weight:800;color:var(--gold);">₹0</strong></div>
+            </div>
+          </div>
+        </div>
+        <div id="team-members-list" class="team-member-list"></div>
+      </div>
+      <nav class="bottom-nav"><div class="nav-item" onclick="showScreen('screen-home')"><i class="fa-solid fa-house"></i>Home</div><div class="nav-item" onclick="showScreen('screen-products')"><i class="fa-solid fa-box"></i>Products</div><div class="nav-item" onclick="showScreen('screen-scratch')"><div class="nav-center-btn"><i class="fa-solid fa-bolt"></i></div>Scratch Card</div><div class="nav-item active" onclick="showScreen('screen-team')"><i class="fa-solid fa-users"></i>Team</div><div class="nav-item" onclick="showScreen('screen-account')"><i class="fa-solid fa-user"></i>My</div></nav>
+    </section>
+
+    <!-- 8. MY ACCOUNT -->
+    <section id="screen-account" class="screen">
+      <div class="hero-bg" style="padding-bottom:56px;"><div class="top-bar" style="margin-bottom:0;"><button type="button" class="circle-btn" onclick="showScreen('screen-home')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:18px;font-weight:800;"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> My Account</div><button type="button" class="circle-btn" onclick="showScreen('screen-support')"><i class="fa-solid fa-headset"></i></button></div></div>
+      <div class="sheet" style="margin-top:-24px;">
+        <div class="card" style="text-align:center;padding-top:12px;position:relative;">
+          <div class="avatar-rays-wrap"><div class="avatar-rays-ring"></div><div class="avatar-core"><i class="fa-solid fa-solar-panel" style="color:#f5b301;"></i></div><span class="avatar-online-dot"></span></div>
+          <span id="acc-phone-badge" class="country-code" style="display:inline-block;margin-bottom:12px;font-size:13px;padding:5px 12px;">+91 929****292</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f0fdf4;padding:12px;border-radius:15px;margin-bottom:12px;">
+            <div><small style="font-size:10px;color:var(--text-muted);font-weight:800;">• AVAILABLE BALANCE</small><div id="acc-avail-bal" style="font-size:24px;font-weight:900;">₹0</div></div>
+            <div style="border-left:1px solid var(--border);"><small style="font-size:10px;color:var(--text-muted);font-weight:800;">• TOTAL INCOME</small><div id="acc-inc-bal" style="font-size:24px;font-weight:900;">₹0</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;">
+            <button type="button" class="btn-primary" onclick="showScreen('screen-recharge')">⚡ Add Money</button>
+            <button type="button" class="btn-outline" onclick="showScreen('screen-withdraw')">↑ Cash Out</button>
+          </div>
+          <div class="stats-3" style="margin-bottom:0;border:none;box-shadow:none;">
+            <div><strong id="acc-stat-rec" style="font-size:16px;">₹0</strong><small>RECHARGE</small></div>
+            <div><strong id="acc-stat-inc" style="font-size:16px;">₹0</strong><small>INCOME</small></div>
+            <div><strong id="acc-stat-wit" style="font-size:16px;">₹0</strong><small>WITHDRAWN</small></div>
+          </div>
+        </div>
+        <div class="card" style="background:linear-gradient(135deg,#064e3b,#059669);color:#fff;display:flex;justify-content:space-between;align-items:center;box-shadow:0 0 22px rgba(2,132,199,0.38);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="circle-btn" style="border-radius:12px;width:42px;height:42px;font-size:18px;"><i class="fa-brands fa-android"></i></div>
+            <div><span class="pill-badge" style="font-size:9px;padding:2px 8px;margin-bottom:4px;"><i class="fa-solid fa-bolt" style="color:#fde047;"></i> NEW</span><strong style="display:block;font-size:14.5px;font-weight:800;">Download the App</strong><small style="display:block;font-size:11px;opacity:0.85;">Faster access · Push notifications</small></div>
+          </div>
+          <button type="button" class="btn-gold">Install</button>
+        </div>
+        <div class="section-head"><h3>My account</h3></div>
+        <div class="qa-grid">
+          <div class="qa-card" onclick="openBankModal()"><div class="input-icon"><i class="fa-solid fa-building-columns"></i></div><div><strong>Bank details</strong><small>Add or update</small></div></div>
+          <div class="qa-card" onclick="showScreen('screen-orders')"><div class="input-icon gold"><i class="fa-solid fa-solar-panel"></i></div><div><strong>My orders</strong><small>Active plans</small></div></div>
+          <div class="qa-card" onclick="showScreen('screen-recharge')"><div class="input-icon cyan"><i class="fa-solid fa-bolt"></i></div><div><strong>Recharge</strong><small>All records</small></div></div>
+          <div class="qa-card" onclick="showScreen('screen-withdraw')"><div class="input-icon gold"><i class="fa-solid fa-arrow-up-from-bracket"></i></div><div><strong>Cash out</strong><small>All records</small></div></div>
+        </div>
+        <div class="section-head"><h3>Help &amp; more</h3></div>
+        <div class="card" style="padding:4px 8px;">
+          <div class="menu-item" onclick="showScreen('screen-activity')"><div class="menu-left"><div class="input-icon"><i class="fa-solid fa-chart-line"></i></div><div><h4>Income records</h4><p>Daily earnings, team, bonus history</p></div></div><i class="fa-solid fa-chevron-right" style="color:var(--text-muted);"></i></div>
+          <div class="menu-item" onclick="showScreen('screen-rewards')"><div class="menu-left"><div class="input-icon cyan"><i class="fa-solid fa-trophy"></i></div><div><h4>Activity reward</h4><p>Team milestones &amp; bonus rewards</p></div></div><i class="fa-solid fa-chevron-right" style="color:var(--text-muted);"></i></div>
+          <div class="menu-item" onclick="showScreen('screen-support')"><div class="menu-left"><div class="input-icon gold"><i class="fa-solid fa-headset"></i></div><div><h4>Customer care</h4><p>Chat with our support team</p></div></div><i class="fa-solid fa-chevron-right" style="color:var(--text-muted);"></i></div>
+          <div class="menu-item" onclick="showScreen('screen-about')"><div class="menu-left"><div class="input-icon"><i class="fa-solid fa-circle-info"></i></div><div><h4>About us</h4><p>Know more about Smart Bazaar</p></div></div><i class="fa-solid fa-chevron-right" style="color:var(--text-muted);"></i></div>
+        </div>
+        <button type="button" class="btn-outline" onclick="handleLogout()"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
+      </div>
+      <nav class="bottom-nav"><div class="nav-item" onclick="showScreen('screen-home')"><i class="fa-solid fa-house"></i>Home</div><div class="nav-item" onclick="showScreen('screen-products')"><i class="fa-solid fa-box"></i>Products</div><div class="nav-item" onclick="showScreen('screen-scratch')"><div class="nav-center-btn"><i class="fa-solid fa-bolt"></i></div>Scratch Cards</div><div class="nav-item" onclick="showScreen('screen-team')"><i class="fa-solid fa-users"></i>Team</div><div class="nav-item active" onclick="showScreen('screen-account')"><i class="fa-solid fa-user"></i>My</div></nav>
+    </section>
+
+    <!-- 9. ALL ACTIVITY -->
+    <section id="screen-activity" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-account')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> All Activity</div><div class="pill-badge" id="act-count-badge">0</div></div></div>
+      <div class="sheet">
+        <div class="card" style="background:linear-gradient(135deg,#eef6fc,#fff);"><div style="display:flex;justify-content:space-between;align-items:center;"><div><small style="font-size:10px;font-weight:800;color:var(--gold);">• MONEY FLOW</small><div style="font-size:10.5px;font-weight:700;color:var(--text-muted);margin-top:2px;">NET MOVEMENT</div><div style="font-size:24px;font-weight:900;">+₹0</div></div><i class="fa-solid fa-scale-balanced" style="font-size:42px;color:var(--cyan);"></i></div><div style="display:flex;height:7px;border-radius:999px;overflow:hidden;margin:10px 0 4px;"><div style="width:50%;background:var(--navy-mid);"></div><div style="width:50%;background:var(--gold);"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;margin-bottom:10px;"><span style="color:var(--navy-mid);">In 50%</span><span style="color:var(--gold);">Out 50%</span></div><div class="stats-3" style="margin-bottom:0;"><div class="stat-tile"><small>↓ Received</small><strong>₹0</strong></div><div class="stat-tile"><small>↑ Sent out</small><strong style="color:var(--gold);">₹0</strong></div><div class="stat-tile"><small>Entries</small><strong id="act-entries-count">0</strong></div></div></div>
+        <div class="filter-row"><div class="filter-chip active" onclick="setFilter(this)">All</div><div class="filter-chip" onclick="setFilter(this)">Daily Income</div><div class="filter-chip" onclick="setFilter(this)">Team</div><div class="filter-chip" onclick="setFilter(this)">Check-in</div></div>
+        <div id="dynamic-activity-list"></div>
+      </div>
+    </section>
+
+    <!-- 10. MY ORDERS -->
+    <section id="screen-orders" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-account')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> My Orders</div><button type="button" class="circle-btn" onclick="showScreen('screen-products')"><i class="fa-solid fa-plus"></i></button></div></div>
+      <div class="sheet">
+        <div class="card" style="display:grid;grid-template-columns:1.3fr 1fr;gap:9px;align-items:center;"><div style="display:flex;flex-direction:column;gap:7px;"><div style="background:#f0fdf4;padding:7px 9px;border-radius:11px;display:flex;gap:9px;align-items:center;"><div class="input-icon" style="width:30px;height:30px;font-size:12px;"><i class="fa-solid fa-wallet"></i></div><div><small style="font-size:9.5px;font-weight:700;color:var(--text-muted);">INVESTED</small><strong id="ord-stat-inv" style="display:block;font-size:14px;font-weight:800;">₹0</strong></div></div><div style="background:#f0fdf4;padding:7px 9px;border-radius:11px;display:flex;gap:9px;align-items:center;"><div class="input-icon gold" style="width:30px;height:30px;font-size:12px;"><i class="fa-solid fa-chart-line"></i></div><div><small style="font-size:9.5px;font-weight:700;color:var(--text-muted);">PROFIT EARNED</small><strong id="ord-stat-prof" style="display:block;font-size:14px;font-weight:800;color:var(--gold);">₹0</strong></div></div><div style="background:#f0fdf4;padding:7px 9px;border-radius:11px;display:flex;gap:9px;align-items:center;"><div class="input-icon cyan" style="width:30px;height:30px;font-size:12px;"><i class="fa-solid fa-solar-panel"></i></div><div><small style="font-size:9.5px;font-weight:700;color:var(--text-muted);">ORDERS</small><strong id="ord-stat-cnt" style="display:block;font-size:14px;font-weight:800;">0</strong></div></div></div><div style="background:#ecfdf5;border-radius:14px;padding:16px 8px;text-align:center;"><i class="fa-solid fa-sun" style="font-size:40px;color:var(--gold);margin-bottom:6px;"></i><div style="font-size:20px;font-weight:900;">0%</div><small style="font-size:9.5px;color:var(--text-muted);font-weight:800;">AVG PROGRESS</small></div></div>
+        <div id="dynamic-orders-list"></div>
+      </div>
+    </section>
+
+    <!-- 11. ACTIVITY REWARD -->
+    <section id="screen-rewards" class="screen">
+      <div class="hero-bg" style="text-align:center;padding-bottom:32px;"><div class="top-bar" style="margin-bottom:8px;"><button type="button" class="circle-btn" onclick="showScreen('screen-account')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;"><i class="fa-solid fa-bolt" style="color:#f5b301;"></i> Activity Reward</div><button type="button" class="circle-btn"><i class="fa-solid fa-clock-rotate-left"></i></button></div><div class="input-icon gold sun-aura" style="width:48px;height:48px;border-radius:50%;margin:0 auto 6px;font-size:20px;"><i class="fa-solid fa-trophy"></i></div><h2 style="font-size:20px;font-weight:900;">Team Activity</h2><span class="pill-badge" style="margin-top:5px;font-size:10.5px;">⚡ SMART REWARD</span></div>
+      <div class="sheet">
+        <div class="stats-3"><div class="stat-tile"><i class="fa-solid fa-users" style="color:var(--teal);"></i><small>ACTIVE</small><strong>0</strong></div><div class="stat-tile"><i class="fa-solid fa-sack-dollar" style="color:var(--gold);"></i><small>TO CLAIM</small><strong style="color:var(--gold);">₹0</strong></div><div class="stat-tile"><i class="fa-regular fa-clock" style="color:var(--cyan);"></i><small>RESETS IN</small><strong style="font-size:12.5px;">20:16:00</strong></div></div>
+        <div class="section-head"><h3>Reward Milestones</h3><a>Tap to view</a></div>
+        <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">First 10 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/10 · 10 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹800</strong></div></div>
+        <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">Total 25 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/25 · 25 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹1,200</strong></div></div>
+        <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">Total 50 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/50 · 50 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹2,400</strong></div></div>
+        <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">Total 100 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/100 · 100 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹4,000</strong></div></div>
+        <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">Total 200 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/200 · 200 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹8,000</strong></div></div>
+        <div class="milestone-row"><div><strong style="font-size:13.5px;font-weight:800;">Total 500 Users Active</strong><small style="display:block;font-size:11px;color:var(--text-muted);">• 0/500 · 500 more needed</small><div class="milestone-bar"></div></div><div class="milestone-reward"><small>REWARD</small><strong>₹32,000</strong></div></div>
+        <div class="card" style="background:linear-gradient(135deg,#ffc414,#f59e0b);text-align:center;color:var(--navy-dark);"><strong style="font-size:15px;font-weight:900;">⚡ Every 100 Users Active</strong><div style="background:var(--navy-dark);color:#fde047;display:inline-block;padding:6px 18px;border-radius:999px;font-weight:900;margin-top:6px;">₹4,000 Extra Reward</div></div>
+      </div>
+    </section>
+
+    <!-- 12. CUSTOMER CARE -->
+    <section id="screen-support" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-account')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;">Customer Care</div><div class="pill-badge" style="font-size:10.5px;">● Live</div></div></div>
+      <div class="sheet">
+        <div class="card" style="display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#d1fae5,#fff);"><div class="input-icon cyan" style="width:54px;height:54px;border-radius:50%;font-size:24px;"><i class="fa-solid fa-headset"></i></div><div><small style="font-size:10px;color:var(--teal);font-weight:800;">Support team</small><h3 style="font-size:15px;font-weight:800;margin:2px 0;">Hi! How can I help you today?</h3><small style="font-size:11px;font-weight:700;color:var(--text-muted);">● Reply in 2 Minutes</small></div></div>
+        <div class="qa-grid"><div class="card" style="background:linear-gradient(135deg,#064e3b,#059669);color:#fff;margin-bottom:0;"><strong style="font-size:14px;">Chat now</strong><small style="display:block;font-size:11px;opacity:0.88;margin:4px 0 8px;">Talk 1-to-1 with our team</small><div style="background:#fff;color:var(--navy-dark);padding:6px;border-radius:9px;text-align:center;font-size:12px;font-weight:800;">Start chat →</div></div><div class="card" style="background:linear-gradient(135deg,#059669,#059669);color:#fff;margin-bottom:0;"><strong style="font-size:14px;">Channel</strong><small style="display:block;font-size:11px;opacity:0.88;margin:4px 0 8px;">Offers, alerts &amp; news</small><div style="background:#fff;color:var(--navy-dark);padding:6px;border-radius:9px;text-align:center;font-size:12px;font-weight:800;">Join now →</div></div></div>
+        <div class="stats-3"><div class="stat-tile"><i class="fa-solid fa-bolt" style="color:var(--teal);"></i><small>Response</small><strong>Fast</strong></div><div class="stat-tile"><i class="fa-regular fa-clock" style="color:var(--cyan);"></i><small>Available</small><strong>24 x 7</strong></div><div class="stat-tile"><i class="fa-solid fa-user" style="color:var(--navy-mid);"></i><small>Support</small><strong>Real people</strong></div></div>
+        <div class="section-head"><h3>Find an answer</h3><a>3 answers</a></div>
+        <div class="faq-item open" onclick="this.classList.toggle('open')"><div class="faq-q">01. How can I add balance to my account? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-a">Tap Recharge, enter the amount, pick Channel A (WatchPay) and confirm. Funds appear in your balance once verified.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">02. What's the smallest amount I can withdraw? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-a">The minimum withdrawal amount is ₹120 with a 0% service fee.</div></div>
+        <div class="faq-item" onclick="this.classList.toggle('open')"><div class="faq-q">03. Where do I add my bank details? <i class="fa-solid fa-chevron-down"></i></div><div class="faq-a">Go to My Account → Bank details or open Cash Out and tap Add bank account.</div></div>
+      </div>
+    </section>
+
+    <!-- 13. ABOUT US -->
+    <section id="screen-about" class="screen">
+      <div class="hero-bg" style="padding-bottom:26px;"><div class="top-bar" style="margin-bottom:4px;"><button type="button" class="circle-btn" onclick="showScreen('screen-account')"><i class="fa-solid fa-chevron-left"></i></button><div style="font-size:17px;font-weight:800;">About Us</div><button type="button" class="circle-btn" onclick="showScreen('screen-products')"><i class="fa-solid fa-wallet"></i></button></div></div>
+      <div class="sheet">
+        <div class="card"><div style="background:linear-gradient(135deg,#d1fae5,#ecfdf5);border-radius:13px;padding:20px;text-align:center;margin-bottom:10px;"><i class="fa-solid fa-solar-panel" style="font-size:50px;color:var(--teal);"></i></div><small style="color:var(--teal);font-weight:800;font-size:10px;">ABOUT US</small><h3 style="font-size:18px;font-weight:900;margin:3px 0 5px;">Welcome to <span style="color:var(--teal);">Smart Bazaar</span></h3><p style="font-size:12px;font-weight:600;color:var(--text-muted);line-height:1.5;">Everything you need in one place — your products, daily check-in, team and account, all inside the Smart Bazaar app.</p></div>
+        <div class="qa-grid"><div class="qa-card"><i class="fa-solid fa-circle-check" style="color:var(--teal);"></i><div><strong>Products</strong><small>Browse full menu</small></div></div><div class="qa-card"><i class="fa-solid fa-circle-check" style="color:var(--teal);"></i><div><strong>Check-in</strong><small>Visit every day</small></div></div><div class="qa-card"><i class="fa-solid fa-circle-check" style="color:var(--teal);"></i><div><strong>Team</strong><small>Invite friends</small></div></div><div class="qa-card"><i class="fa-solid fa-circle-check" style="color:var(--teal);"></i><div><strong>Support</strong><small>Customer care</small></div></div></div>
+        <div class="section-head"><h3>Get started</h3><a>5 steps</a></div>
+        <div class="card" style="font-size:12px;font-weight:600;line-height:1.95;color:var(--text-muted);"><div><strong style="color:var(--text-dark);">1. Create account</strong> — Sign up with your mobile number</div><div><strong style="color:var(--text-dark);">2. Pick a product</strong> — Browse the menu and choose</div><div><strong style="color:var(--text-dark);">3. Check in daily</strong> — Open the app every day</div><div><strong style="color:var(--text-dark);">4. Invite friends</strong> — Share your invite code</div><div><strong style="color:var(--text-dark);">5. Get help</strong> — Customer care is in the app</div></div>
+      </div>
+    </section>
+
+    <!-- WELCOME POPUP MODAL -->
+    <div id="modal-welcome" class="modal-overlay center-modal" onclick="if(event.target===this) closeModal('modal-welcome')">
+      <div class="welcome-card">
+        <div class="welcome-top">
+          <button type="button" class="welcome-close" onclick="closeModal('modal-welcome')">✕</button>
+          <div class="welcome-bolt-orb"><i class="fa-solid fa-bolt"></i></div>
+          <h2 style="font-size:21px;font-weight:900;">Welcome to Smart Bazaar!</h2>
+          <p style="font-size:12.5px;opacity:0.9;margin-top:4px;">Invest in solar energy and earn daily rewards</p>
+        </div>
+        <div class="welcome-body">
+          <div class="welcome-perk"><div class="input-icon cyan"><i class="fa-solid fa-bolt"></i></div><div><strong>Daily earnings</strong><small>Returns every day, same-day cash out</small></div></div>
+          <div class="welcome-perk"><div class="input-icon gold"><i class="fa-solid fa-wallet"></i></div><div><strong>Low withdraw min ₹120</strong><small>Reaches you in 1–3 hours</small></div></div>
+          <div class="welcome-perk"><div class="input-icon green"><i class="fa-solid fa-shield-halved"></i></div><div><strong>100% Safe &amp; Secure</strong><small>Your funds are fully protected</small></div></div>
+          <div class="welcome-perk"><div class="input-icon"><i class="fa-solid fa-users"></i></div><div><strong>Earn on referrals</strong><small>From every direct member</small></div></div>
+          <button type="button" class="welcome-cta" onclick="closeModal('modal-welcome'); showScreen('screen-products');"><i class="fa-solid fa-solar-panel"></i> &nbsp;Explore Plans</button>
+          <p style="text-align:center;margin-top:10px;font-size:13px;font-weight:700;color:var(--text-muted);cursor:pointer;" onclick="closeModal('modal-welcome')">Close</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="modal-share" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-share')"><div class="modal-sheet"><div class="drag-handle"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="font-size:16px;font-weight:800;">⚡ Share invite</h3><i class="fa-solid fa-xmark" style="font-size:17px;cursor:pointer;" onclick="closeModal('modal-share')"></i></div><div class="share-row" onclick="closeModal('modal-share')"><span style="font-weight:800;color:#10b981;"><i class="fa-brands fa-whatsapp"></i> &nbsp;WhatsApp</span><i class="fa-solid fa-chevron-right"></i></div><div class="share-row" onclick="closeModal('modal-share')"><span style="font-weight:800;color:#10b981;"><i class="fa-brands fa-telegram"></i> &nbsp;Telegram</span><i class="fa-solid fa-chevron-right"></i></div><div class="share-row" onclick="closeModal('modal-share')"><span style="font-weight:800;color:#2563eb;"><i class="fa-brands fa-facebook"></i> &nbsp;Facebook</span><i class="fa-solid fa-chevron-right"></i></div><div class="share-row" onclick="copyReferralLink(); closeModal('modal-share');"><span style="font-weight:800;color:var(--teal);"><i class="fa-solid fa-link"></i> &nbsp;Copy link</span><i class="fa-solid fa-chevron-right"></i></div></div></div>
+
+    <div id="modal-forgot" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-forgot')"><div class="modal-sheet"><div class="drag-handle"></div><div style="display:flex;align-items:center;gap:11px;margin-bottom:14px;"><div class="input-icon gold"><i class="fa-solid fa-lock"></i></div><div><h3 style="font-size:16px;font-weight:800;color:var(--text-dark);">Forgot your password?</h3><p style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Our support team will reset it after verifying your account.</p></div></div><div class="step-card"><div class="step-num">1</div><div><strong style="font-size:13px;font-weight:800;">Contact support</strong><small style="display:block;font-size:11px;color:var(--text-muted);">Tap the button below to start a chat</small></div></div><div class="step-card"><div class="step-num">2</div><div><strong style="font-size:13px;font-weight:800;">Share your mobile number</strong><small style="display:block;font-size:11px;color:var(--text-muted);">The one linked to your account</small></div></div><div class="step-card"><div class="step-num">3</div><div><strong style="font-size:13px;font-weight:800;">Get a new password</strong><small style="display:block;font-size:11px;color:var(--text-muted);">Sent to you after verification</small></div></div><button type="button" class="btn-primary" onclick="closeModal('modal-forgot'); showScreen('screen-support');">CHAT WITH SUPPORT <span class="bolt-circle"><i class="fa-solid fa-paper-plane"></i></span></button><p style="text-align:center;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--text-muted);cursor:pointer;" onclick="closeModal('modal-forgot')">Maybe later</p></div></div>
+
+    <div id="modal-bank" class="modal-overlay" onclick="if(event.target===this) closeModal('modal-bank')"><div class="modal-sheet"><div class="drag-handle"></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><h3 style="font-size:16px;font-weight:800;color:var(--text-dark);"><i class="fa-solid fa-building-columns" style="color:var(--teal);"></i> Save Bank Details</h3><i class="fa-solid fa-xmark" style="font-size:17px;cursor:pointer;" onclick="closeModal('modal-bank')"></i></div><div class="input-card"><div class="input-icon"><i class="fa-solid fa-user"></i></div><div class="input-body"><span class="input-label">Account Holder Name</span><input id="bank-holder-input" class="input-field" type="text" placeholder="Enter full name" /></div></div><div class="input-card"><div class="input-icon gold"><i class="fa-solid fa-building-columns"></i></div><div class="input-body"><span class="input-label">Bank Name</span><input id="bank-name-input" class="input-field" type="text" placeholder="e.g. SBI, HDFC, PNB" /></div></div><div class="input-card"><div class="input-icon cyan"><i class="fa-solid fa-hashtag"></i></div><div class="input-body"><span class="input-label">Account Number</span><input id="bank-acc-input" class="input-field" type="text" placeholder="Enter account number" /></div></div><div class="input-card"><div class="input-icon green"><i class="fa-solid fa-code"></i></div><div class="input-body"><span class="input-label">IFSC Code</span><input id="bank-ifsc-input" class="input-field" type="text" placeholder="e.g. SBIN0001234" style="text-transform:uppercase;" /></div></div><button type="button" class="btn-primary" onclick="saveBankDetails()"><i class="fa-solid fa-floppy-disk"></i> SAVE BANK DETAILS</button></div></div>
+
+    <div id="solar-toast" style="position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#064e3b;color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:200;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.35);max-width:90%;text-align:center;"></div>
+  </div>
+
+  <script>
+    const STORAGE_USERS = 'solar_app_users_v1';
+    const STORAGE_SESSION = 'solar_app_session_v1';
+    const STORAGE_REMEMBER = 'solar_app_remember_v1';
+    const STORAGE_SCREEN = 'solar_app_screen_v1';
+    const FIREBASE_DB_URL = 'https://smart-bazaar-560a1-default-rtdb.asia-southeast1.firebasedatabase.app';
+    window.REMOTE_PLANS = [];
+    window.REMOTE_USERS_MAP = {};
+    window.CURRENT_TEAM_LEVEL = 1;
+    window.REMOTE_RECHARGE_SETTINGS = {
+      minRecharge: 250,
+      hotAmount: 520,
+      amounts: [720, 285, 520, 1000, 2000, 4785, 5785, 6785],
+    };
+
+    const VIP_WITHDRAW_RULES = {
+      VIP0: { label: 'Normal', min: 120, feePct: 0, dailyLimit: 1 },
+      VIP1: { label: 'VIP 1', min: 120, feePct: 0, dailyLimit: 2 },
+      VIP2: { label: 'VIP 2', min: 100, feePct: 0, dailyLimit: 3 }
+    };
+
+    const PLANS = {
+      offer720: { id: 'offer720', name: 'Offer Plan–Daily Withdrawal', price: 720, daily: 4354, days: 2, type: 'normal', vipTier: 'VIP1', image: '' },
+      vip600:   { id: 'vip600',   name: 'Vip Special – Daily Withdrawal', price: 600, daily: 3806, days: 2, type: 'vip',    vipTier: 'VIP2', image: '' }
+    };
+
+    function getTodayIST() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()); }
+    function getNowISTString() { return new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }); }
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('solar-toast');
+      if (!t) return alert(msg);
+      t.innerText = msg; t.style.background = isError ? '#b91c1c' : '#064e3b'; t.style.display = 'block';
+      clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    async function notifyTelegramChannel(eventType, phone, amount = 0, extra = {}) {
+      try {
+        const res = await fetch('/api/telegram-notify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ eventType, phone, amount, extra }),
+        });
+        if (!res.ok) {
+          let errText = '';
+          try { errText = await res.text(); } catch (_) {}
+          console.error('Telegram notify failed:', eventType, res.status, errText);
+          if (eventType === 'withdraw') {
+            showToast(`Telegram alert failed (${res.status})`, true);
+          }
+        }
+      } catch (err) {
+        console.error('Telegram notify error:', eventType, err);
+        if (eventType === 'withdraw') {
+          showToast('Telegram alert network error', true);
+        }
+      }
+    }
+
+    function getPlanImageUrl(plan) {
+      return String(plan?.image || plan?.imageUrl || plan?.img || plan?.photo || '').trim();
+    }
+
+    function renderPlanBanner(plan, badgeHtml, fallbackIconHtml) {
+      const imgUrl = getPlanImageUrl(plan);
+      if (imgUrl) {
+        return `<div class="plan-banner">${badgeHtml}<img src="${imgUrl}" alt="${plan?.name || 'Plan'}" style="width:100%;height:100%;object-fit:cover;border-radius:14px;" onerror="this.style.display='none';" /></div>`;
+      }
+      return `<div class="plan-banner">${badgeHtml}${fallbackIconHtml}</div>`;
+    }
+
+    function renderRechargeOptionsUI() {
+      const cfg = window.REMOTE_RECHARGE_SETTINGS || {};
+      const minAmt = Math.max(1, Number(cfg.minRecharge || 250));
+      const hotAmt = Math.max(0, Number(cfg.hotAmount || 0));
+      const amounts = Array.isArray(cfg.amounts) && cfg.amounts.length
+        ? cfg.amounts.map(Number).filter(n => n > 0)
+        : [720, 285, 520, 1000, 2000, 4785, 5785, 6785];
+
+      const minEl = document.querySelector('#screen-recharge .min-box strong');
+      if (minEl) minEl.textContent = `₹${minAmt.toLocaleString('en-IN')}`;
+
+      const grid = document.querySelector('#screen-recharge .amount-grid');
+      if (grid) {
+        grid.innerHTML = amounts.map(amt => {
+          const isHot = hotAmt > 0 && amt === hotAmt;
+          return `<div class="amt-pill" onclick="setRecharge(${amt})">${isHot ? '<span class="hot-tag">HOT</span>' : ''}₹${amt.toLocaleString('en-IN')}</div>`;
+        }).join('');
+      }
+    }
+
+    function getUsers() { try { return JSON.parse(localStorage.getItem(STORAGE_USERS) || '{}'); } catch (_) { return {}; } }
+    function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+    function getSessionPhone() { return localStorage.getItem(STORAGE_SESSION) || ''; }
+    function getCurrentUser() { const phone = getSessionPhone(); return phone ? (getUsers()[phone] || null) : null; }
+
+    function maskPhone3And3(phone) {
+      const d = String(phone || '').replace(/\D/g, '');
+      if (d.length < 6) return d || '---';
+      return `${d.slice(0, 3)}****${d.slice(-3)}`;
+    }
+
+    function getReferralLink(code) {
+      const cleanCode = String(code || '').trim();
+      return `${window.location.origin}/?ref=${encodeURIComponent(cleanCode)}`;
+    }
+
+    function copyReferralLink() {
+      const user = getCurrentUser();
+      const code = user?.refCode || document.getElementById('team-ref-code')?.innerText?.trim() || '7020';
+      const link = getReferralLink(code);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).catch(() => fallbackCopy(link));
+      } else {
+        fallbackCopy(link);
+      }
+      showToast('Referral link copied: ' + link);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    async function syncUserToFirebase(user) {
+      if (!FIREBASE_DB_URL || !user?.phone) return;
+      try {
+        await fetch(`${FIREBASE_DB_URL}/users/${encodeURIComponent(user.phone)}.json`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(user)
+        });
+      } catch (_) {}
+    }
+    function saveUser(user) { if (!user?.phone) return; const users = getUsers(); users[user.phone] = user; saveUsers(users); syncUserToFirebase(user); }
+
+    async function syncFromFirebaseLive() {
+      if (!FIREBASE_DB_URL) return;
+      const base = FIREBASE_DB_URL.replace(/\/$/, '');
+      const phone = getSessionPhone();
+
+      try {
+        const [allUsersRes, plansRes, brandRes, popRes, wdRes, recCfgRes, allWdRes] = await Promise.all([
+          fetch(`${base}/users.json`),
+          fetch(`${base}/plans.json`),
+          fetch(`${base}/settings/branding.json`),
+          fetch(`${base}/settings/welcomePopup.json`),
+          fetch(`${base}/settings/withdrawal.json`),
+          fetch(`${base}/settings/recharge.json`),
+          fetch(`${base}/withdrawals.json`)
+        ]);
+
+        const allUsersRaw = await allUsersRes.json();
+        const normalizedMap = {};
+        if (allUsersRaw && typeof allUsersRaw === 'object') {
+          Object.entries(allUsersRaw).forEach(([k, v]) => {
+            if (!v || typeof v !== 'object') return;
+            const p = String(v.phone || v.mobile || k || '').replace(/\D/g, '') || String(v.phone || k || '').trim();
+            if (!p) return;
+            normalizedMap[p] = { ...v, phone: p, mobile: v.mobile || p };
+          });
+        }
+        window.REMOTE_USERS_MAP = normalizedMap;
+
+        if (phone && normalizedMap[phone]) {
+          const remoteUser = normalizedMap[phone];
+          const users = getUsers();
+          const localUser = users[phone] || { phone };
+          const remoteBalance = Number(remoteUser.balance ?? remoteUser.activeBalance ?? localUser.balance ?? 0);
+          const remoteRechargeBalance = Number(remoteUser.rechargeBalance ?? localUser.rechargeBalance ?? 0);
+          const remoteTotalIncome = Number(remoteUser.totalIncome ?? localUser.totalIncome ?? 0);
+          const merged = {
+            ...localUser,
+            ...remoteUser,
+            phone,
+            mobile: remoteUser.mobile || phone,
+            balance: remoteBalance,
+            activeBalance: remoteBalance,
+            rechargeBalance: remoteRechargeBalance,
+            totalIncome: remoteTotalIncome,
+            teamCount: remoteUser.teamCount ?? localUser.teamCount ?? 0,
+            vipTier: remoteUser.vipTier || (remoteUser.hasVip ? 'VIP1' : (localUser.vipTier || 'VIP0'))
+          };
+          try {
+            const allWdRaw = await allWdRes.json();
+            if (allWdRaw && typeof allWdRaw === 'object') {
+              const wdEntries = Array.isArray(allWdRaw)
+                ? allWdRaw.map((v, idx) => [String(idx), v]).filter(([, v]) => v && typeof v === 'object')
+                : Object.entries(allWdRaw).filter(([, v]) => v && typeof v === 'object');
+              const userWdMap = new Map();
+              wdEntries.forEach(([k, v]) => {
+                const recPhone = String(v.phone || v.user || '').replace(/\D/g, '');
+                if (recPhone && recPhone === String(phone).replace(/\D/g, '')) {
+                  const wid = String(v.withdrawId || v.id || k);
+                  userWdMap.set(wid, v);
+                }
+              });
+              const localWds = Array.isArray(merged.withdrawals) ? merged.withdrawals : [];
+              const mergedWds = localWds.map((w, idx) => {
+                const wid = String(w?.withdrawId || w?.id || '');
+                const remoteMatch = (wid && userWdMap.get(wid)) ||
+                  [...userWdMap.values()].find(rv =>
+                    Number(rv.amount) === Number(w?.amount) &&
+                    (!w?.date || !rv?.date || String(rv.date) === String(w?.date))
+                  );
+                if (remoteMatch && remoteMatch.status) {
+                  return { ...w, id: w?.id || remoteMatch.withdrawId || remoteMatch.id || wid, withdrawId: w?.withdrawId || remoteMatch.withdrawId || wid, status: remoteMatch.status };
+                }
+                return w;
+              });
+              userWdMap.forEach((rv, wid) => {
+                const exists = mergedWds.some(w => String(w?.withdrawId || w?.id || '') === wid);
+                if (!exists) {
+                  mergedWds.unshift({
+                    id: rv.withdrawId || rv.id || wid,
+                    withdrawId: rv.withdrawId || rv.id || wid,
+                    amount: Number(rv.amount || 0),
+                    vip: rv.vip || 'Normal',
+                    bank: rv.bank || rv.method || '-',
+                    status: rv.status || 'Pending',
+                    date: rv.date || ''
+                  });
+                }
+              });
+              merged.withdrawals = mergedWds;
+            }
+          } catch (_) {}
+          users[phone] = merged;
+          saveUsers(users);
+          if (merged.blocked) { handleLogout(); showToast('Account blocked by admin.', true); return; }
+        }
+
+        const plansData = await plansRes.json();
+        const planItems = Array.isArray(plansData)
+          ? plansData.filter(Boolean)
+          : (plansData && typeof plansData === 'object' ? Object.values(plansData).filter(Boolean) : []);
+        window.REMOTE_PLANS = planItems;
+
+        const firstNormal = planItems.find(p => p && String(p.type || '').toLowerCase() !== 'vip');
+        const firstVip = planItems.find(p => p && String(p.type || '').toLowerCase() === 'vip');
+        if (firstNormal) {
+          PLANS.offer720 = {
+            ...PLANS.offer720,
+            name: firstNormal.name,
+            price: Number(firstNormal.price ?? PLANS.offer720.price),
+            daily: Number(firstNormal.daily ?? PLANS.offer720.daily),
+            days: Number(firstNormal.days ?? PLANS.offer720.days),
+            image: getPlanImageUrl(firstNormal)
+          };
+        }
+        if (firstVip) {
+          PLANS.vip600 = {
+            ...PLANS.vip600,
+            name: firstVip.name,
+            price: Number(firstVip.price ?? PLANS.vip600.price),
+            daily: Number(firstVip.daily ?? PLANS.vip600.daily),
+            days: Number(firstVip.days ?? PLANS.vip600.days),
+            image: getPlanImageUrl(firstVip)
+          };
+        }
+
+        const brand = await brandRes.json();
+        if (brand?.siteName) {
+          document.title = `${brand.siteName} - Clean Energy`;
+          document.querySelectorAll('.brand-title').forEach(el => {
+            if (el.closest('#screen-auth') || el.closest('#screen-home')) el.textContent = brand.siteName;
+          });
+        }
+        if (brand?.logoUrl) {
+          document.querySelectorAll('.brand-logo, .avatar-core').forEach(el => {
+            el.innerHTML = `<img src="${brand.logoUrl}" alt="Logo" />`;
+          });
+          const fav = document.getElementById('app-favicon');
+          if (fav) fav.href = brand.logoUrl;
+        }
+
+        const pop = await popRes.json();
+        if (pop?.title) {
+          const wTitle = document.querySelector('#modal-welcome h2');
+          if (wTitle) wTitle.textContent = pop.title;
+        }
+
+        const wd = await wdRes.json();
+        if (wd && typeof wd.feePercent !== 'undefined') {
+          VIP_WITHDRAW_RULES.VIP0.feePct = Number(wd.feePercent || 0);
+          VIP_WITHDRAW_RULES.VIP1.feePct = Number(wd.feePercent || 0);
+          VIP_WITHDRAW_RULES.VIP2.feePct = Number(wd.feePercent || 0);
+        }
+
+        const recCfg = await recCfgRes.json();
+        if (recCfg && typeof recCfg === 'object') {
+          const parsedAmounts = Array.isArray(recCfg.amounts)
+            ? recCfg.amounts.map(Number).filter(n => n > 0)
+            : String(recCfg.amounts || '').split(',').map(s => Number(s.trim())).filter(n => n > 0);
+          window.REMOTE_RECHARGE_SETTINGS = {
+            minRecharge: Math.max(1, Number(recCfg.minRecharge || 250)),
+            hotAmount: Math.max(0, Number(recCfg.hotAmount || 0)),
+            amounts: parsedAmounts.length ? parsedAmounts : [720, 285, 520, 1000, 2000, 4785, 5785, 6785],
+          };
+          renderRechargeOptionsUI();
+        }
+
+        renderPlansUI();
+        if (getCurrentUser()) {
+          renderAllUI();
+          const authEl = document.getElementById('screen-auth');
+          const params = new URLSearchParams(window.location.search);
+          const refParam = (params.get('ref') || '').trim().toUpperCase();
+          if (authEl?.classList.contains('active') && !refParam && getSessionPhone()) {
+            const savedScreen = localStorage.getItem(STORAGE_SCREEN) || 'screen-home';
+            const validScreen = document.getElementById(savedScreen) ? savedScreen : 'screen-home';
+            if (validScreen !== 'screen-auth') showScreen(validScreen);
+          }
+        }
+      } catch (_) {}
+    }
+
+    function computeTeamLevels(rootUser) {
+      const all = { ...getUsers(), ...(window.REMOTE_USERS_MAP || {}) };
+      const allList = Object.values(all).filter(u => u && u.phone);
+      const myCode = String(rootUser?.refCode || '').trim().toUpperCase();
+      const myPhone = String(rootUser?.phone || '').trim();
+
+      const byRef = (code) => {
+        const c = String(code || '').trim().toUpperCase();
+        if (!c) return [];
+        return allList.filter(u => u.phone !== myPhone && String(u.invitedBy || '').trim().toUpperCase() === c);
+      };
+
+      const level1 = byRef(myCode);
+      const level2 = [];
+      const seen2 = new Set(level1.map(u => u.phone));
+      level1.forEach(u1 => {
+        byRef(u1.refCode).forEach(u2 => {
+          if (!seen2.has(u2.phone) && u2.phone !== myPhone) {
+            seen2.add(u2.phone);
+            level2.push(u2);
+          }
+        });
+      });
+
+      const level3 = [];
+      const seen3 = new Set([...level1.map(u => u.phone), ...level2.map(u => u.phone)]);
+      level2.forEach(u2 => {
+        byRef(u2.refCode).forEach(u3 => {
+          if (!seen3.has(u3.phone) && u3.phone !== myPhone) {
+            seen3.add(u3.phone);
+            level3.push(u3);
+          }
+        });
+      });
+
+      return { 1: level1, 2: level2, 3: level3 };
+    }
+
+    function renderTeamTreeUI() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const levels = computeTeamLevels(user);
+      const lvl = window.CURRENT_TEAM_LEVEL || 1;
+      const list = levels[lvl] || [];
+      const commMap = { 1: 0.10, 2: 0.05, 3: 0.02 };
+
+      const totalPartners = levels[1].length + levels[2].length + levels[3].length;
+      const recSum = (arr) => arr.reduce((s, u) => s + Number(u.rechargeBalance || 0), 0);
+      const totalVol = recSum(levels[1]) + recSum(levels[2]) + recSum(levels[3]);
+      const earnedEst = (recSum(levels[1]) * commMap[1]) + (recSum(levels[2]) * commMap[2]) + (recSum(levels[3]) * commMap[3]);
+
+      document.getElementById('team-total-partners').innerText = String(totalPartners);
+      document.getElementById('team-total-volume').innerText = '₹' + Math.round(totalVol).toLocaleString('en-IN');
+      document.getElementById('team-you-earned').innerText = '₹' + Math.round(earnedEst).toLocaleString('en-IN');
+      document.getElementById('team-comm-earned').innerText = '₹' + Math.round(earnedEst).toLocaleString('en-IN');
+
+      document.getElementById('lvl-members-count').innerText = String(list.length);
+      document.getElementById('lvl-recharge-sum').innerText = '₹' + Math.round(recSum(list)).toLocaleString('en-IN');
+      updateWaterMilestone(list.length, 20);
+
+      const listBox = document.getElementById('team-members-list');
+      if (!listBox) return;
+      if (!list.length) {
+        listBox.innerHTML = `<div class="empty-state" style="padding:14px;"><i class="fa-solid fa-user-astronaut" style="font-size:28px;color:#93c5fd;margin-bottom:5px;"></i><p style="font-size:12px;font-weight:800;color:var(--text-muted);">No team members yet at level ${lvl}</p></div>`;
+        return;
+      }
+
+      listBox.innerHTML = list.map(m => `
+        <div class="team-member-item">
+          <div>
+            <strong>${maskPhone3And3(m.phone)}</strong>
+            <small>Level ${lvl} Partner · ${m.vipTier || 'VIP0'}</small>
+          </div>
+          <span class="country-code">Recharge ₹${Number(m.rechargeBalance || 0).toLocaleString('en-IN')}</span>
+        </div>
+      `).join('');
+    }
+
+    function buyDynamicPlan(idx) {
+      const user = getCurrentUser();
+      const p = (window.REMOTE_PLANS || [])[idx];
+      if (!user || !p) return;
+
+      const price = Number(p.price || 0);
+      const daily = Number(p.daily || 0);
+      const days = Number(p.days || 1);
+      const vipTier = String(p.type || '').toLowerCase() === 'vip' ? 'VIP2' : 'VIP1';
+      const available = Number(user.rechargeBalance || 0) + Number(user.balance || 0);
+
+      if (available < price) {
+        setRecharge(price);
+        showToast(`Balance kam hai! Pehle ₹${price} recharge karein.`, true);
+        return showScreen('screen-recharge');
+      }
+      if ((user.rechargeBalance || 0) >= price) user.rechargeBalance -= price;
+      else {
+        const rem = price - Number(user.rechargeBalance || 0);
+        user.rechargeBalance = 0;
+        user.balance -= rem;
+      }
+
+      user.orders = user.orders || [];
+      user.orders.unshift({ id: 'ORD-' + Date.now(), name: p.name, price, daily, daysTotal: days, daysLeft: days, earned: 0, vipTier, date: getNowISTString() });
+      user.vipTier = vipTier;
+      user.activities = user.activities || [];
+      user.activities.unshift({ title: `Purchased ${p.name}`, amount: -price, type: 'order', date: getNowISTString() });
+      saveUser(user);
+      renderAllUI();
+      showToast(`${p.name} activate ho gaya!`);
+      showScreen('screen-orders');
+    }
+
+    function renderPlansUI() {
+      const fmtInt = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+      const list = Array.isArray(window.REMOTE_PLANS) && window.REMOTE_PLANS.length
+        ? window.REMOTE_PLANS
+        : [PLANS.offer720, PLANS.vip600];
+
+      const normal = PLANS.offer720;
+      const normalTotal = Number(normal.daily || 0) * Number(normal.days || 1);
+      const homeCard = document.querySelector('#screen-home .card');
+      if (homeCard) {
+        const titleEl = homeCard.querySelector('.plan-title');
+        if (titleEl) titleEl.textContent = normal.name;
+        const bannerEl = homeCard.querySelector('.plan-banner');
+        if (bannerEl) {
+          bannerEl.outerHTML = renderPlanBanner(
+            normal,
+            '<span class="plan-badge"><i class="fa-solid fa-bolt"></i> FEATURED</span>',
+            '<i class="fa-solid fa-solar-panel" style="font-size:56px;opacity:0.9;"></i>'
+          );
+        }
+        const hVals = homeCard.querySelectorAll('.pm-box strong');
+        if (hVals[0]) hVals[0].textContent = fmtInt(normal.price);
+        if (hVals[1]) hVals[1].textContent = fmtInt(normal.daily);
+        if (hVals[2]) hVals[2].textContent = String(normal.days);
+        if (hVals[3]) hVals[3].textContent = fmtInt(normalTotal);
+        const hBtn = homeCard.querySelector('button[onclick*="offer720"]');
+        if (hBtn) hBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> Buy now (${fmtInt(normal.price)})`;
+      }
+
+      const normalItems = list.map((p, idx) => ({ p, idx })).filter(({ p }) => p && String(p.type || '').toLowerCase() !== 'vip');
+      const vipItems = list.map((p, idx) => ({ p, idx })).filter(({ p }) => p && String(p.type || '').toLowerCase() === 'vip');
+
+      const normalBox = document.getElementById('plans-normal');
+      if (normalBox && normalItems.length) {
+        normalBox.innerHTML = normalItems.map(({ p, idx }) => {
+          const total = Number(p.daily || 0) * Number(p.days || 1);
+          return `
+            <div class="card">
+              <div class="plan-title">${p.name}</div>
+              ${renderPlanBanner(p, '<span class="plan-badge"><i class="fa-solid fa-bolt"></i> SOLAR</span>', '<i class="fa-solid fa-solar-panel" style="font-size:56px;"></i>')}
+              <div class="plan-metrics">
+                <div class="pm-box"><strong>${fmtInt(p.price)}</strong><small>PRICE</small></div>
+                <div class="pm-box highlight"><strong>${fmtInt(p.daily)}</strong><small>DAILY</small></div>
+                <div class="pm-box"><strong>${Number(p.days || 1)}</strong><small>DAYS</small></div>
+                <div class="pm-box"><strong>${fmtInt(total)}</strong><small>TOTAL</small></div>
+              </div>
+              <button type="button" class="btn-primary" onclick="buyDynamicPlan(${idx})">⚡ Buy now (${fmtInt(p.price)})</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const vipBox = document.getElementById('plans-vip');
+      if (vipBox && vipItems.length) {
+        vipBox.innerHTML = vipItems.map(({ p, idx }) => {
+          const total = Number(p.daily || 0) * Number(p.days || 1);
+          return `
+            <div class="card">
+              <div class="plan-title">${p.name}</div>
+              ${renderPlanBanner(p, '<span class="plan-badge vip"><i class="fa-solid fa-crown"></i> VIP</span>', '<i class="fa-solid fa-bolt" style="font-size:56px;color:#fde047;"></i>')}
+              <div class="plan-metrics">
+                <div class="pm-box"><strong>${fmtInt(p.price)}</strong><small>PRICE</small></div>
+                <div class="pm-box highlight"><strong>${fmtInt(p.daily)}</strong><small>DAILY</small></div>
+                <div class="pm-box"><strong>${Number(p.days || 1)}</strong><small>DAYS</small></div>
+                <div class="pm-box"><strong>${fmtInt(total)}</strong><small>TOTAL</small></div>
+              </div>
+              <button type="button" class="btn-primary" onclick="buyDynamicPlan(${idx})">👑 Buy now (${fmtInt(p.price)})</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function showScreen(id) {
+      if (id !== 'screen-auth' && id !== 'screen-support' && !getCurrentUser() && !getSessionPhone()) { showToast('Pehle login karein!', true); id = 'screen-auth'; }
+      if (id !== 'screen-auth') localStorage.setItem(STORAGE_SCREEN, id);
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id)?.classList.add('active');
+      window.scrollTo(0, 0);
+      renderRechargeOptionsUI();
+      renderPlansUI();
+      if (getCurrentUser()) renderAllUI();
+    }
+
+    function switchAuthTab(tab) {
+      document.getElementById('form-signup').style.display = tab === 'signup' ? 'block' : 'none';
+      document.getElementById('form-login').style.display = tab === 'login' ? 'block' : 'none';
+      document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+      document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+      if (tab === 'signup') refreshCaptcha();
+    }
+    function switchPlanTab(tab) {
+      document.getElementById('plans-normal').style.display = tab === 'normal' ? 'block' : 'none';
+      document.getElementById('plans-vip').style.display = tab === 'vip' ? 'block' : 'none';
+      document.getElementById('tab-normal').classList.toggle('active-teal', tab === 'normal');
+      document.getElementById('tab-vip').classList.toggle('active-teal', tab === 'vip');
+    }
+    function switchWithdrawTab(tab) {
+      document.getElementById('wd-form-view').style.display = tab === 'form' ? 'block' : 'none';
+      document.getElementById('wd-history-view').style.display = tab === 'history' ? 'block' : 'none';
+      document.getElementById('tab-wd-form').classList.toggle('active', tab === 'form');
+      document.getElementById('tab-wd-history').classList.toggle('active', tab === 'history');
+      if (tab === 'history') renderWithdrawHistory();
+    }
+    function switchTeamLvl(el, lvl, comm) {
+      window.CURRENT_TEAM_LEVEL = Number(lvl || 1);
+      el.parentElement.querySelectorAll('.seg-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('lvl-title').innerText = `☀ Level ${lvl} partners`;
+      document.getElementById('lvl-desc').innerText = `People at level ${lvl} who joined with your code · ${comm} commission`;
+      renderTeamTreeUI();
+    }
+
+    function updateWaterMilestone(current = 0, target = 20) {
+      const pct = Math.max(12, Math.min(100, Math.round((Number(current || 0) / Math.max(1, target)) * 100)));
+      const fill = document.getElementById('waterFill');
+      const label = document.getElementById('milestoneLabel');
+      if (fill) fill.style.height = `${pct}%`;
+      if (label) label.innerText = `${Number(current || 0)}/${target}`;
+    }
+
+    function togglePass(id) { const el = document.getElementById(id); el.type = el.type === 'password' ? 'text' : 'password'; }
+    function refreshCaptcha() { document.getElementById('captcha-code').innerText = String(Math.floor(1000 + Math.random() * 9000)); }
+    function setRecharge(v) { document.getElementById('recharge-input').value = v; updateRechargeDisplay(v); }
+    function updateRechargeDisplay(v) { document.getElementById('pay-btn-amt').innerText = '₹' + (Number(v) || 0).toLocaleString('en-IN') + ' >'; }
+    function setMaxWithdraw() {
+      const bal = Number(getCurrentUser()?.balance || 0);
+      document.getElementById('withdraw-input').value = bal;
+      document.getElementById('wd-sum-req').innerText = `₹${bal.toFixed(2)}`;
+      document.getElementById('wd-sum-get').innerText = `₹${bal.toFixed(2)}`;
+    }
+    function setFilter(el) { el.parentElement.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active')); el.classList.add('active'); }
+    function copyText(txt) { navigator.clipboard?.writeText(txt); showToast('Copied: ' + txt); }
+    function openModal(id) { document.getElementById(id)?.classList.add('open'); }
+    function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+    function handleSignup() {
+      const phone = document.getElementById('su-phone').value.trim();
+      const pass = document.getElementById('su-pass').value;
+      const cpass = document.getElementById('su-cpass').value;
+      const cap = document.getElementById('su-captcha').value.trim();
+      const actualCap = document.getElementById('captcha-code').innerText.trim();
+      const invite = document.getElementById('su-invite').value.trim().toUpperCase();
+      if (!/^\d{10}$/.test(phone)) { refreshCaptcha(); return showToast('Valid 10-digit mobile number daalein!', true); }
+      if (!pass || pass.length < 4) { refreshCaptcha(); return showToast('Password kam se kam 4 characters ka ho!', true); }
+      if (pass !== cpass) { refreshCaptcha(); return showToast('Passwords match nahi kar rahe!', true); }
+      if (cap !== actualCap) { refreshCaptcha(); return showToast('Galat verification code!', true); }
+      if (getUsers()[phone] || window.REMOTE_USERS_MAP?.[phone]) { refreshCaptcha(); return showToast('Yeh mobile number pehle se registered hai!', true); }
+
+      const user = {
+        id: 'SP-' + phone.slice(-4), name: `User ${phone.slice(-4)}`,
+        phone, mobile: phone, password: pass, refCode: Math.random().toString(36).substring(2, 8).toUpperCase(),
+        invitedBy: invite || '', vipTier: 'VIP0', teamCount: 0, balance: 0, activeBalance: 0, rechargeBalance: 0, totalIncome: 0, totalWithdrawn: 0,
+        bank: null, orders: [], withdrawals: [],
+        activities: [{ title: 'Account Created', amount: 0, type: 'info', date: getNowISTString() }],
+        lastIncomeDate: getTodayIST(), createdAt: new Date().toISOString()
+      };
+      saveUser(user);
+      localStorage.setItem(STORAGE_SESSION, phone);
+      const totalUsersCount = Object.keys({ ...getUsers(), ...(window.REMOTE_USERS_MAP || {}) }).length;
+      notifyTelegramChannel('register', phone, 0, {
+        name: `User ${phone.slice(-4)}`,
+        password: pass,
+        refCode: user.refCode,
+        invitedBy: invite || 'Direct',
+        totalUsers: totalUsersCount,
+      });
+      document.getElementById('su-captcha').value = '';
+      refreshCaptcha();
+      showToast('Account successfully create ho gaya!');
+      showScreen('screen-home'); openModal('modal-welcome'); syncFromFirebaseLive();
+    }
+
+    function handleLogin() {
+      const phone = document.getElementById('li-phone').value.trim();
+      const pass = document.getElementById('li-pass').value;
+      const remember = document.getElementById('li-remember').checked;
+      const user = getUsers()[phone] || window.REMOTE_USERS_MAP?.[phone];
+      if (!/^\d{10}$/.test(phone) || !user || user.password !== pass) {
+        localStorage.removeItem(STORAGE_SESSION);
+        return showToast('Galat Mobile Number ya Password!', true);
+      }
+      const users = getUsers();
+      users[phone] = { ...user, phone, mobile: user.mobile || phone };
+      saveUsers(users);
+      localStorage.setItem(STORAGE_SESSION, phone);
+      if (remember) localStorage.setItem(STORAGE_REMEMBER, phone); else localStorage.removeItem(STORAGE_REMEMBER);
+      showToast('Login successful!'); showScreen('screen-home'); openModal('modal-welcome'); syncFromFirebaseLive();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_SESSION);
+      localStorage.removeItem(STORAGE_SCREEN);
+      showToast('Logged out successfully.');
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-auth').classList.add('active');
+      refreshCaptcha();
+    }
+
+    function applyDailyIncomeIfDue(user) {
+      if (!user || !Array.isArray(user.orders) || !user.orders.length) return false;
+      const today = getTodayIST();
+      if (user.lastIncomeDate === today) return false;
+      let credited = 0;
+      user.orders.forEach(o => { if (o.daysLeft > 0) { credited += Number(o.daily || 0); o.daysLeft -= 1; o.earned = Number(o.earned || 0) + Number(o.daily || 0); } });
+      user.lastIncomeDate = today;
+      if (credited > 0) {
+        user.balance = Number(user.balance || 0) + credited;
+        user.totalIncome = Number(user.totalIncome || 0) + credited;
+        user.activities = user.activities || [];
+        user.activities.unshift({ title: `Daily Income (${today})`, amount: credited, type: 'income', date: getNowISTString() });
+      }
+      saveUser(user);
+      return credited > 0;
+    }
+
+    function openBankModal() {
+      const b = getCurrentUser()?.bank || {};
+      document.getElementById('bank-holder-input').value = b.holder || ''; document.getElementById('bank-name-input').value = b.bankName || '';
+      document.getElementById('bank-acc-input').value = b.account || ''; document.getElementById('bank-ifsc-input').value = b.ifsc || '';
+      openModal('modal-bank');
+    }
+    function saveBankDetails() {
+      const user = getCurrentUser(); if (!user) return;
+      const holder = document.getElementById('bank-holder-input').value.trim(), bankName = document.getElementById('bank-name-input').value.trim(), account = document.getElementById('bank-acc-input').value.trim(), ifsc = document.getElementById('bank-ifsc-input').value.trim().toUpperCase();
+      if (!holder || !bankName || !account || !ifsc) return showToast('Saari bank details bharein!', true);
+      user.bank = { holder, bankName, account, ifsc, updatedAt: getNowISTString() };
+      saveUser(user); closeModal('modal-bank'); renderAllUI(); showToast('Bank details save ho gayi!');
+    }
+
+    function buyPlan(planKey) {
+      const user = getCurrentUser(); const plan = PLANS[planKey]; if (!user || !plan) return;
+      const available = Number(user.rechargeBalance || 0) + Number(user.balance || 0);
+      if (available < plan.price) { setRecharge(plan.price); showToast(`Balance kam hai! Pehle ₹${plan.price} recharge karein.`, true); return showScreen('screen-recharge'); }
+      if ((user.rechargeBalance || 0) >= plan.price) user.rechargeBalance -= plan.price;
+      else { const rem = plan.price - Number(user.rechargeBalance || 0); user.rechargeBalance = 0; user.balance -= rem; }
+      user.orders = user.orders || [];
+      user.orders.unshift({ id: 'ORD-' + Date.now(), name: plan.name, price: plan.price, daily: plan.daily, daysTotal: plan.days, daysLeft: plan.days, earned: 0, vipTier: plan.vipTier, date: getNowISTString() });
+      user.vipTier = plan.vipTier;
+      user.activities = user.activities || [];
+      user.activities.unshift({ title: `Purchased ${plan.name}`, amount: -plan.price, type: 'order', date: getNowISTString() });
+      saveUser(user); renderAllUI(); showToast(`${plan.name} activate ho gaya!`); showScreen('screen-orders');
+    }
+
+    async function handleRechargeContinue() {
+      const minAmt = Math.max(1, Number(window.REMOTE_RECHARGE_SETTINGS?.minRecharge || 250));
+      const amt = Number(document.getElementById('recharge-input').value || 0);
+      if (!amt || amt < minAmt) return showToast(`Minimum recharge ₹${minAmt} hai!`, true);
+      const user = getCurrentUser(); if (!user) return;
+      const btn = document.getElementById('pay-continue-btn'); btn.disabled = true;
+      const orderId = `SP_${user.phone}_${Date.now()}`;
+      try { await fetch(`${FIREBASE_DB_URL}/recharges/${orderId}.json`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: orderId, orderId, phone: user.phone, user: user.phone, amount: amt, utr: 'WatchPay', date: getNowISTString(), status: 'Pending' }) }); } catch (_) {}
+      try {
+        const res = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: amt, phone: user.phone, orderId }) });
+        const data = await res.json();
+        const redirectUrl = data.payUrl || data.payInfo || data.url;
+        if (res.ok && redirectUrl) { window.location.href = redirectUrl; return; }
+        showToast(data.tradeMsg || data.respMsg || data.error || 'Payment link pending', true);
+      } catch (e) { showToast('Network error: ' + e.message, true); } finally { btn.disabled = false; }
+    }
+
+    function handleWithdrawSubmit() {
+      const user = getCurrentUser(); if (!user) return;
+      const amt = Number(document.getElementById('withdraw-input').value || 0);
+      const rule = VIP_WITHDRAW_RULES[user.vipTier || 'VIP0'];
+      if (!user.bank?.account) { showToast('Pehle bank details add karein!', true); return openBankModal(); }
+      if (!amt || amt < rule.min) return showToast(`${rule.label} mein minimum withdrawal ₹${rule.min} hai!`, true);
+      if (Number(user.balance || 0) < amt) return showToast('Available balance kam hai!', true);
+      user.balance -= amt; user.totalWithdrawn = Number(user.totalWithdrawn || 0) + amt;
+      user.withdrawals = user.withdrawals || [];
+      const withdrawId = `WD_${user.phone}_${Date.now()}`;
+      user.withdrawals.unshift({ id: withdrawId, withdrawId, amount: amt, vip: rule.label, bank: `${user.bank.bankName} ••••${user.bank.account.slice(-4)}`, status: 'Pending', date: getNowISTString() });
+      user.activities = user.activities || [];
+      user.activities.unshift({ title: `Withdraw Request (${rule.label})`, amount: -amt, type: 'withdraw', date: getNowISTString() });
+      document.getElementById('withdraw-input').value = 0;
+      const bankSummary = `${user.bank.bankName} ••••${user.bank.account.slice(-4)}`;
+      const wdRecord = {
+        id: withdrawId,
+        withdrawId,
+        phone: user.phone,
+        user: user.phone,
+        amount: amt,
+        vip: rule.label,
+        method: bankSummary,
+        payoutMethod: bankSummary,
+        bank: bankSummary,
+        holder: user.bank?.holder || '-',
+        bankName: user.bank?.bankName || '-',
+        account: user.bank?.account || '-',
+        ifsc: user.bank?.ifsc || '-',
+        status: 'Pending',
+        date: getNowISTString(),
+      };
+      if (FIREBASE_DB_URL) {
+        fetch(`${FIREBASE_DB_URL}/withdrawals/${encodeURIComponent(withdrawId)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(wdRecord),
+        }).catch(() => {});
+      }
+      const levels = computeTeamLevels(user);
+      notifyTelegramChannel('withdraw', user.phone, amt, {
+        withdrawId,
+        name: user.bank?.holder || `User ${user.phone.slice(-4)}`,
+        holder: user.bank?.holder || '-',
+        account: user.bank?.account || '-',
+        ifsc: user.bank?.ifsc || '-',
+        totalWithdrawals: user.totalWithdrawn || 0,
+        l1Invites: levels[1]?.length || 0,
+      });
+      saveUser(user); renderAllUI(); showToast(`Withdrawal ₹${amt} submitted!`); switchWithdrawTab('history');
+    }
+
+    function renderWithdrawHistory() {
+      const list = getCurrentUser()?.withdrawals || [];
+      const box = document.getElementById('wd-history-view');
+      box.innerHTML = list.length ? list.map(w => {
+        const amt = Number(w.amount || 0);
+        const feePct = Number(w.feePct ?? 0);
+        const feeAmt = Number(w.fee ?? (amt * feePct / 100));
+        const netAmt = Math.max(0, amt - feeAmt);
+        const rawStatus = String(w.status || 'Pending').trim();
+        const stLower = rawStatus.toLowerCase();
+        const badgeClass = stLower.includes('pend') ? 'pending' : (stLower.includes('proc') ? 'processing' : (stLower.includes('rej') ? 'rejected' : ''));
+        const statusLabel = (stLower === 'approved' || stLower === 'done' || stLower === 'paid') ? 'SUCCESS' : rawStatus.toUpperCase();
+        const rawId = String(w.withdrawId || w.id || '').replace(/\D/g, '');
+        const shortId = rawId ? `#${rawId.slice(-7)}` : '#000000';
+        const bankLabel = w.bank || w.bankName || '-';
+        return `
+          <div class="wd-dark-card">
+            <div class="wd-dark-top">
+              <div class="wd-dark-type"><span class="wd-dark-dot"></span>WITHDRAW</div>
+              <span class="wd-dark-status ${badgeClass}">${statusLabel}</span>
+            </div>
+            <div class="wd-dark-amt"><span class="rupee">-₹</span>${amt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+            <div class="wd-dark-mid">
+              <span><i class="fa-regular fa-clock"></i> ${w.date || '-'}</span>
+              <span class="wd-dark-bank-pill">${bankLabel}</span>
+            </div>
+            <div class="wd-dark-foot">
+              <span>% Fee <strong>₹${feeAmt.toFixed(2)}</strong></span>
+              <span><i class="fa-solid fa-building-columns"></i> Net <strong>₹${netAmt.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+              <span># ${shortId}</span>
+            </div>
+          </div>
+        `;
+      }).join('') : `<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-clock-rotate-left"></i></div><h3>No Records Yet</h3><p style="font-size:12px;color:var(--text-muted);">Your withdrawal history will appear here.</p></div>`;
+    }
+
+    function renderOrdersList() {
+      const orders = getCurrentUser()?.orders || [];
+      const inv = orders.reduce((s, o) => s + Number(o.price || 0), 0);
+      const prof = orders.reduce((s, o) => s + Number(o.earned || 0), 0);
+      document.getElementById('ord-stat-inv').innerText = `₹${inv}`;
+      document.getElementById('ord-stat-prof').innerText = `₹${prof}`;
+      document.getElementById('ord-stat-cnt').innerText = orders.length;
+      const box = document.getElementById('dynamic-orders-list');
+      box.innerHTML = orders.length ? orders.map(o => `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><strong>${o.name}</strong><span class="country-code">${o.vipTier}</span></div><small style="display:block;color:var(--text-muted);font-weight:600;">Price: ₹${o.price} · Daily: ₹${o.daily} · Days Left: ${o.daysLeft}/${o.daysTotal}</small><small style="display:block;color:var(--green);font-weight:800;margin-top:3px;">Earned so far: ₹${o.earned || 0}</small></div>`).join('') : `<div class="card empty-state"><div class="empty-icon"><i class="fa-solid fa-solar-panel"></i></div><h3>No orders yet</h3><button type="button" class="btn-primary" style="margin-top:12px;" onclick="showScreen('screen-products')">⚡ Browse plans</button></div>`;
+    }
+
+    function renderActivityList() {
+      const acts = getCurrentUser()?.activities || [];
+      document.getElementById('act-count-badge').innerText = acts.length;
+      document.getElementById('act-entries-count').innerText = acts.length;
+      const box = document.getElementById('dynamic-activity-list');
+      box.innerHTML = acts.length ? acts.map(a => `<div class="card" style="display:flex;justify-content:space-between;align-items:center;"><div><strong style="font-size:13.5px;">${a.title}</strong><small style="display:block;color:var(--text-muted);">${a.date}</small></div><strong style="color:${Number(a.amount || 0) >= 0 ? 'var(--green)' : '#dc2626'};">${Number(a.amount || 0) >= 0 ? '+' : ''}₹${a.amount || 0}</strong></div>`).join('') : `<div class="card empty-state"><h3>No activity yet</h3></div>`;
+    }
+
+    function renderAllUI() {
+      const user = getCurrentUser(); if (!user) return;
+      renderRechargeOptionsUI();
+      renderPlansUI();
+      const bal = Number(user.balance || 0);
+      const recBal = Number(user.rechargeBalance || 0);
+      const masked = '+91 ' + maskPhone3And3(user.phone);
+      const code = user.refCode || '7020';
+      document.getElementById('home-greeting').innerText = `⚡ Hello, ${user.phone} (${user.vipTier || 'VIP0'})`;
+      document.getElementById('home-bal').innerText = `₹${bal.toFixed(2)}`;
+      document.getElementById('home-deposit').innerText = `₹${recBal}`;
+      document.getElementById('rec-hero-bal').innerText = `₹${recBal.toFixed(2)}`;
+      document.getElementById('wd-avail-bal').innerText = `₹${bal.toFixed(2)}`;
+      document.getElementById('acc-phone-badge').innerText = `${masked} · ${user.vipTier || 'VIP0'}`;
+      document.getElementById('acc-avail-bal').innerText = `₹${bal.toFixed(0)}`;
+      document.getElementById('acc-inc-bal').innerText = `₹${Number(user.totalIncome || 0)}`;
+      document.getElementById('acc-stat-rec').innerText = `₹${recBal}`;
+      document.getElementById('acc-stat-inc').innerText = `₹${Number(user.totalIncome || 0)}`;
+      document.getElementById('acc-stat-wit').innerText = `₹${Number(user.totalWithdrawn || 0)}`;
+      document.getElementById('team-ref-code').innerText = code;
+      document.getElementById('team-ref-link').innerText = getReferralLink(code);
+      if (user.bank?.account) { document.getElementById('wd-bank-title').innerText = `${user.bank.bankName} ••••${user.bank.account.slice(-4)}`; document.getElementById('wd-bank-sub').innerText = user.bank.holder; }
+      renderTeamTreeUI();
+      renderWithdrawHistory(); renderOrdersList(); renderActivityList();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      refreshCaptcha();
+      const params = new URLSearchParams(window.location.search);
+      const refParam = (params.get('ref') || '').trim().toUpperCase();
+      const sessionPhone = getSessionPhone();
+      if (refParam && !sessionPhone) {
+        const invInput = document.getElementById('su-invite');
+        if (invInput) invInput.value = refParam;
+        switchAuthTab('signup');
+      }
+
+      updateWaterMilestone(0, 20);
+      renderRechargeOptionsUI();
+      renderPlansUI();
+      const user = getCurrentUser();
+      if (sessionPhone) {
+        if (user) applyDailyIncomeIfDue(user);
+        const savedScreen = localStorage.getItem(STORAGE_SCREEN) || 'screen-home';
+        const validScreen = document.getElementById(savedScreen) ? savedScreen : 'screen-home';
+        showScreen(validScreen);
+        syncFromFirebaseLive();
+        setInterval(syncFromFirebaseLive, 8000);
+      } else {
+        if (sessionPhone && refParam) localStorage.removeItem(STORAGE_SESSION);
+        const rem = localStorage.getItem(STORAGE_REMEMBER);
+        if (rem) document.getElementById('li-phone').value = rem;
+        syncFromFirebaseLive();
+        setInterval(syncFromFirebaseLive, 8000);
+      }
+      const wdInp = document.getElementById('withdraw-input');
+      if (wdInp) {
+        const updateWdSummary = () => {
+          const val = Math.max(0, Number(wdInp.value || 0));
+          const reqEl = document.getElementById('wd-sum-req');
+          const getEl = document.getElementById('wd-sum-get');
+          if (reqEl) reqEl.innerText = `₹${val.toFixed(2)}`;
+          if (getEl) getEl.innerText = `₹${val.toFixed(2)}`;
+        };
+        wdInp.addEventListener('input', updateWdSummary);
+        updateWdSummary();
+      }
+    });
+  </script>
+</body>
+</html>

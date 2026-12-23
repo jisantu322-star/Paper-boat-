@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Bazaar - Admin Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Firebase Realtime Database (Compat SDK) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBnsqaczzZmGjZBaAgjfMAsjtrOx8dqI28",
+      authDomain: "smart-bazaar-560a1.firebaseapp.com",
+      databaseURL: "https://smart-bazaar-560a1-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "smart-bazaar-560a1",
+      storageBucket: "smart-bazaar-560a1.firebasestorage.app",
+      messagingSenderId: "889472101514",
+      appId: "1:889472101514:web:148ec06608a5413cd71173",
+      measurementId: "G-93WWH9V9RN"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+  </script>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #10b981;
+      --primary-grad: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      --blue: #29b6f6;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px; background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 60;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-brand {
+      height: 60px; padding: 0 18px; display: flex; align-items: center; gap: 10px;
+      border-bottom: 1px solid var(--border); font-weight: 800; font-size: 16px; color: #059669;
+    }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--primary-grad);
+      color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .nav-list { padding: 12px 10px; flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+    .nav-item {
+      border: none; background: transparent; width: 100%; text-align: left;
+      padding: 10px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
+      color: #4b5563; cursor: pointer; display: flex; align-items: center; gap: 10px;
+      transition: all 0.15s ease;
+    }
+    .nav-item:hover { background: #f3f4f6; color: #111827; }
+    .nav-item.active {
+      background: var(--primary-grad); color: #fff; font-weight: 600;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+    .nav-badge {
+      margin-left: auto; background: #fee2e2; color: #dc2626;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    }
+    .nav-item.active .nav-badge { background: rgba(255,255,255,0.25); color: #fff; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 55; }
+    .sidebar-overlay.show { display: block; }
+
+    /* Main Area */
+    .main { flex: 1; margin-left: 240px; min-height: 100vh; display: flex; flex-direction: column; width: calc(100% - 240px); }
+    .topbar {
+      height: 60px; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 40;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn { display: none; border: none; background: transparent; font-size: 20px; color: var(--text); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5; color: #059669;
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid #a7f3d0;
+    }
+    .icon-btn { border: none; background: transparent; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+    .icon-btn:hover { background: #f3f4f6; }
+
+    .content { padding: 20px; max-width: 1320px; width: 100%; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; }
+    .page-header h1 { font-size: 18px; font-weight: 700; }
+    .breadcrumb { font-size: 12px; color: var(--muted); }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 14px 14px 0; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(0,0,0,0.04); position: relative; }
+    .kpi-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+    .kpi-ico { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; color: #fff; }
+    .kpi-meta { flex: 1; min-width: 0; }
+    .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-val { font-size: 18px; font-weight: 700; color: var(--text); margin-top: 2px; line-height: 1.2; word-break: break-all; }
+    .kpi-link-row { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+    .view-all { font-size: 10.5px; font-weight: 600; color: var(--blue); text-decoration: none; cursor: pointer; background: none; border: none; padding: 0; }
+    .view-all:hover { text-decoration: underline; }
+    .spark-wrap { height: 42px; width: calc(100% + 28px); margin-left: -14px; }
+
+    /* Charts */
+    .chart-card { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .chart-card h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
+    .line-chart-box { height: 260px; position: relative; }
+    .donut-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    .donut-box { width: 220px; height: 220px; position: relative; }
+    .donut-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; font-size: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+    /* Card & Tables */
+    .card { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 18px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+    .card-head h3 { font-size: 15px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 820px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); font-weight: 700; background: #f9fafb; }
+    tr:last-child td { border-bottom: none; }
+
+    .prod-thumb { width: 44px; height: 44px; border-radius: 10px; background: #f3f4f6; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 22px; overflow: hidden; }
+    .prod-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 600; }
+    .badge.pending { background: #fef3c7; color: #b45309; }
+    .badge.processing { background: #dbeafe; color: #1d4ed8; }
+    .badge.approved, .badge.active, .badge.credit { background: #dcfce7; color: #15803d; }
+    .badge.rejected, .badge.blocked, .badge.debit { background: #fee2e2; color: #b91c1c; }
+    .badge.vip { background: #f3e8ff; color: #6d28d9; }
+
+    code.cred { background: #f3f4f6; padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #374151; }
+
+    /* Buttons & Inputs */
+    .btn { border: none; border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary-grad); color: #fff; }
+    .btn-success { background: #dcfce7; color: #15803d; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+    .btn-info { background: #dbeafe; color: #1d4ed8; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .input { height: 38px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; font-size: 13px; outline: none; background: #fff; color: var(--text); }
+    .input:focus { border-color: #10b981; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 5px; }
+    .field input, .field select { width: 100%; height: 40px; border: 1px solid var(--border); border-radius: 8px; padding: 0 12px; font-size: 13px; outline: none; background: #fff; }
+    .field input:focus, .field select:focus { border-color: #10b981; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-overlay.show { display: flex; }
+    .modal-box { width: 100%; max-width: 480px; background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); max-height: 92vh; overflow-y: auto; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+
+    /* Toast */
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1f2937; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 12.5px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 120; }
+    .toast.show { opacity: 1; }
+
+    /* Toggle Switch */
+    .switch { position: relative; display: inline-block; width: 42px; height: 22px; vertical-align: middle; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #d1d5db; transition: .25s; border-radius: 999px; }
+    .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: white; transition: .25s; border-radius: 50%; }
+    input:checked + .slider { background-color: #10b981; }
+    input:checked + .slider:before { transform: translateX(20px); }
+
+    @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-left: 0; width: 100%; }
+      .menu-btn { display: inline-flex; }
+      .form-grid { grid-template-columns: 1fr; }
+      .content { padding: 14px; }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .kpi-val { font-size: 15px; }
+    }
+
+    /* Sidebar Submenu */
+    .nav-group { display: flex; flex-direction: column; }
+    .nav-parent { border: none; background: transparent; width: 100%; text-align: left; padding: 10px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: #4b5563; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: all 0.15s ease; }
+    .nav-parent:hover { background: #f3f4f6; color: #111827; }
+    .nav-parent.open { background: #eef2ff; color: #059669; font-weight: 600; }
+    .nav-caret { margin-left: auto; font-size: 11px; transition: transform 0.2s; }
+    .nav-parent.open .nav-caret { transform: rotate(90deg); }
+    .submenu { display: none; flex-direction: column; gap: 2px; padding: 4px 0 4px 30px; }
+    .submenu.open { display: flex; }
+    .sub-item { border: none; background: transparent; width: 100%; text-align: left; padding: 8px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: #6b7280; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .sub-item:hover { background: #f3f4f6; color: #111827; }
+    .sub-item.active { background: #eef2ff; color: #059669; font-weight: 600; }
+
+    /* System Settings Cards */
+    .settings-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 16px; overflow: hidden; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+    .settings-card-head { padding: 13px 16px; border-bottom: 1px solid #f3f4f6; font-size: 14px; font-weight: 700; color: #1f2937; display: flex; align-items: center; gap: 8px; }
+    .settings-card-body { padding: 16px; }
+    .settings-btn { width: 100%; border: none; border-radius: 8px; padding: 11px 16px; background: linear-gradient(90deg, #059669 0%, #10b981 100%); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; }
+    .settings-btn:hover { opacity: 0.94; }
+    .input-group { display: flex; align-items: center; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; background: #fff; height: 40px; }
+    .input-group-prefix { background: #f9fafb; border-right: 1px solid #e5e7eb; padding: 0 12px; height: 100%; display: flex; align-items: center; font-size: 13px; font-weight: 600; color: #6b7280; }
+    .input-group input { border: none; outline: none; flex: 1; height: 100%; padding: 0 12px; font-size: 13px; }
+    .info-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 9px 12px; border-radius: 8px; font-size: 12px; margin-top: 10px; }
+    .amber-banner { background: #fffbeb; border: 1px solid #fde68a; color: #b45309; padding: 9px 12px; border-radius: 8px; font-size: 12px; margin-top: 10px; }
+    .file-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .file-row input[type="file"] { flex: 1; min-width: 180px; border: 1px solid #e5e7eb; border-radius: 8px; padding: 7px 10px; font-size: 12px; }
+    .missions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .mission-box { border: 1px solid #f3f4f6; background: #fafafa; border-radius: 8px; padding: 12px; }
+    .mission-box h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; color: #1f2937; }
+    @media (max-width: 640px) { .missions-grid { grid-template-columns: 1fr; } }
+
+    /* Admin Login Screen */
+    #adminLoginOverlay { position: fixed; inset: 0; z-index: 9999; background: linear-gradient(135deg, #064e3b 0%, #059669 50%, #10b981 100%); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    #adminLoginOverlay.hidden { display: none; }
+    .login-card { background: #fff; width: 100%; max-width: 390px; border-radius: 16px; padding: 28px 24px; box-shadow: 0 25px 60px rgba(0,0,0,0.28); }
+    .login-logo { width: 54px; height: 54px; border-radius: 14px; background: var(--primary-grad); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 12px; }
+    .login-card h2 { text-align: center; font-size: 20px; font-weight: 800; color: #1f2937; }
+    .login-sub { text-align: center; font-size: 12.5px; color: #6b7280; margin: 4px 0 20px; }
+    .login-err { display: none; background: #fee2e2; color: #b91c1c; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; text-align: center; }
+    .login-err.show { display: block; }
+    .pass-wrap { position: relative; }
+    .pass-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: none; background: transparent; cursor: pointer; font-size: 14px; color: #6b7280; }
+    .logout-btn { border: 1px solid #fee2e2; background: #fef2f2; color: #dc2626; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .logout-btn:hover { background: #fee2e2; }
+  </style>
+</head>
+<body>
+
+  <!-- Admin Login Overlay -->
+  <div id="adminLoginOverlay">
+    <div class="login-card">
+      <div class="login-logo">⚡</div>
+      <h2>Smart Bazaar Admin</h2>
+      <p class="login-sub">Sign in to access the dashboard</p>
+      <div class="login-err" id="loginErr">Invalid Username or Password!</div>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="field" style="margin-bottom:12px;">
+          <label>Username</label>
+          <input type="text" id="loginUser" required placeholder="Enter admin username" autocomplete="username" />
+        </div>
+        <div class="field" style="margin-bottom:16px;">
+          <label>Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" required placeholder="Enter password" autocomplete="current-password" style="padding-right:38px;" />
+            <button type="button" class="pass-toggle" onclick="togglePassVisibility('loginPass')" title="Show/Hide">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="settings-btn" style="margin-top:0;">🔐 Login to Admin Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">⚡</div>
+      <span>Smart Bazaar Admin</span>
+    </div>
+    <nav class="nav-list">
+      <button class="nav-item active" onclick="showTab('dashboard', 'Dashboard', this)">🏠 Dashboard</button>
+      <div class="nav-group">
+        <button class="nav-parent" id="membersParent" onclick="toggleSubmenu('membersSubmenu', this)">
+          <span>👥 Total Members</span>
+          <span class="nav-caret">›</span>
+        </button>
+        <div class="submenu" id="membersSubmenu">
+          <button class="sub-item" onclick="showSubTab('members', 'Total Members - View List', this)">View List</button>
+          <button class="sub-item" onclick="showSubTab('adduser', 'Add User', this)">Add User</button>
+          <button class="sub-item" onclick="showSubTab('invoice', 'Invoice Gen', this)">Invoice Gen</button>
+        </div>
+      </div>
+      <button class="nav-item" onclick="showTab('products', 'Main Products', this)">📦 Main Products</button>
+      <button class="nav-item" onclick="showTab('transactions', 'Transactions', this)">🔄 Transactions</button>
+      <button class="nav-item" onclick="showTab('withdraw', 'All Withdraw', this)">🏧 All Withdraw <span class="nav-badge" id="navWitBadge">0</span></button>
+      <button class="nav-item" onclick="showTab('recharge', 'All Recharge', this)">💳 All Recharge <span class="nav-badge" id="navRecBadge">0</span></button>
+      <button class="nav-item" onclick="showTab('blogger', 'Blogger Payout', this)">📢 Blogger Payout</button>
+      <button class="nav-item" onclick="showTab('redeem', 'Redeem Code', this)">🎟️ Redeem Code</button>
+      <button class="nav-item" onclick="showTab('spin', 'LuckySpin', this)">☸️ LuckySpin</button>
+      <button class="nav-item" onclick="showTab('gateways', 'Payment Gateways', this)">🏦 Gateways</button>
+      <button class="nav-item" onclick="showTab('settings', 'Settings', this)">⚙️ Settings</button>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" onclick="openSidebar()">☰</button>
+        <strong style="font-size:15px;">Admin Dashboard</strong>
+      </div>
+      <div class="topbar-right">
+        <span class="live-pill">● Firebase Live</span>
+        <button class="icon-btn" title="Refresh" onclick="location.reload()">↻</button>
+        <button class="logout-btn" onclick="handleAdminLogout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="page-header">
+        <h1 id="pageTitle">Dashboard</h1>
+        <div class="breadcrumb">Home / <span id="breadcrumbCurrent">Dashboard</span></div>
+      </div>
+
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="section active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="chart-card">
+          <h3>User Registration Analytics</h3>
+          <div class="line-chart-box"><canvas id="regChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Transactions Classification</h3>
+          <div class="donut-wrap">
+            <div class="donut-box"><canvas id="txChart"></canvas></div>
+            <div class="donut-legend" id="txLegend"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TOTAL MEMBERS -->
+      <section id="tab-members" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>All Registered Members</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="text" class="input" placeholder="Search name, ID or mobile..." oninput="renderMembers(this.value)" />
+              <button class="btn btn-primary" onclick="openAddUserModal()">+ Add User</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th><th>Name</th><th>Mobile</th><th>Login Pass</th><th>Withdraw PIN</th>
+                  <th>Recharge Bal</th><th>Active Bal</th><th>Income Bal</th><th>VIP Status</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="membersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. ADD USER -->
+      <section id="tab-adduser" class="section">
+        <div class="settings-card">
+          <div class="settings-card-head">➕ Add New User</div>
+          <div class="settings-card-body">
+            <form onsubmit="submitAddUserForm(event)">
+              <div class="form-grid">
+                <div class="field"><label>Full Name</label><input id="auName" required placeholder="Enter full name" /></div>
+                <div class="field"><label>Mobile Number</label><input id="auMobile" required maxlength="10" placeholder="10-digit mobile number" /></div>
+                <div class="field"><label>Login Password</label><input id="auPass" type="text" required placeholder="Create password" /></div>
+                <div class="field"><label>Withdrawal PIN</label><input id="auPin" type="text" maxlength="6" placeholder="4-6 digit PIN" /></div>
+                <div class="field"><label>Recharge Balance (₹)</label><input id="auRecBal" type="number" value="0" /></div>
+                <div class="field"><label>Active Balance (₹)</label><input id="auActBal" type="number" value="5" /></div>
+                <div class="field"><label>Income Balance (₹)</label><input id="auIncBal" type="number" value="0" /></div>
+                <div class="field">
+                  <label>VIP Status</label>
+                  <select id="auVip"><option value="false">No VIP</option><option value="true">VIP Active</option></select>
+                </div>
+                <div class="field"><label>Referral Code (Optional)</label><input id="auRef" placeholder="e.g. 48K29M" /></div>
+              </div>
+              <button type="submit" class="settings-btn">💾 Create User Account</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2C. INVOICE GEN -->
+      <section id="tab-invoice" class="section">
+        <div class="settings-card">
+          <div class="settings-card-head">🧾 Invoice Generator</div>
+          <div class="settings-card-body">
+            <form onsubmit="generateInvoicePreview(event)">
+              <div class="form-grid">
+                <div class="field"><label>User ID / Name</label><input id="invUser" required placeholder="e.g. SP-1081 - Rahul Verma" /></div>
+                <div class="field"><label>Amount (₹)</label><input id="invAmt" type="number" required placeholder="e.g. 500" /></div>
+                <div class="field"><label>Type</label><select id="invType"><option value="Withdrawal Receipt">Withdrawal Receipt</option><option value="Recharge Receipt">Recharge Receipt</option></select></div>
+                <div class="field"><label>Status</label><select id="invStatus"><option value="PAID">PAID</option><option value="APPROVED">APPROVED</option></select></div>
+              </div>
+              <button type="submit" class="settings-btn">🧾 Generate Invoice</button>
+            </form>
+            <div id="invoicePreview" style="display:none;margin-top:16px;border:1px solid #e5e7eb;border-radius:10px;padding:16px;background:#fafafa;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MAIN PRODUCTS -->
+      <section id="tab-products" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Main Products (Plans &amp; Images)</h3>
+            <button class="btn btn-primary" onclick="openPlanModal(-1)">+ Add Product</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Image</th><th>Product Name</th><th>Type</th><th>Price</th><th>Daily Income</th><th>Duration</th><th>Actions</th></tr></thead>
+              <tbody id="productsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TRANSACTIONS -->
+      <section id="tab-transactions" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>All Transactions Ledger</h3>
+            <select class="input" onchange="renderTransactions(this.value)">
+              <option value="all">All Types</option>
+              <option value="Recharge">Recharge</option>
+              <option value="Withdraw">Withdraw</option>
+              <option value="Earning">Earning / Spin Bonus</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>TXN ID</th><th>User</th><th>Type</th><th>Amount</th><th>Date</th><th>Note</th></tr></thead>
+              <tbody id="transactionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ALL WITHDRAW -->
+      <section id="tab-withdraw" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>All Withdraw Requests</h3>
+            <select class="input" onchange="renderWithdrawals(this.value)">
+              <option value="all">All Status</option>
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>User</th><th>Payout Method</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="withdrawBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ALL RECHARGE -->
+      <section id="tab-recharge" class="section">
+        <div class="card">
+          <div class="card-head"><h3>All Recharge Requests</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>User</th><th>Amount</th><th>UTR / Ref</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="rechargeBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. BLOGGER PAYOUT -->
+      <section id="tab-blogger" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Blogger / Promoter Payouts</h3>
+            <button class="btn btn-primary" onclick="addBloggerPrompt()">+ Add Blogger Payout</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Blogger</th><th>Channel / Link</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="bloggerBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. REDEEM CODE -->
+      <section id="tab-redeem" class="section">
+        <div class="card">
+          <div class="card-head"><h3>Create Redeem Code</h3></div>
+          <form onsubmit="createRedeemCode(event)" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+            <input class="input" id="rcCode" placeholder="Code (e.g. SMART50)" required style="text-transform:uppercase;" />
+            <input class="input" id="rcAmount" type="number" placeholder="Bonus ₹" required />
+            <input class="input" id="rcLimit" type="number" placeholder="Max Uses" value="50" required />
+            <button type="submit" class="btn btn-primary">Create Code</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Code</th><th>Bonus Amount</th><th>Used / Limit</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="redeemBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. LUCKY SPIN -->
+      <section id="tab-spin" class="section">
+        <div class="card">
+          <div class="card-head"><h3>LuckySpin Prize Configuration</h3></div>
+          <form onsubmit="saveSpinSettings(event)">
+            <div class="form-grid">
+              <div class="field"><label>Spin Prizes (comma separated)</label><input id="spinPrizes" value="₹5, ₹10, ₹15, ₹50, ₹500, ₹1000, ₹5000, Sorry" /></div>
+              <div class="field"><label>Total Spin Bonus Paid (₹)</label><input id="spinBonusInput" type="number" value="200365" /></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:14px;">Save LuckySpin Settings</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 10. PAYMENT GATEWAYS -->
+      <section id="tab-gateways" class="section">
+        <div class="card">
+          <div class="card-head"><h3>Payment Gateways</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Merchant ID</th><th>API Key</th><th>Min Amount</th><th>Active</th><th>Actions</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>WatchPay</strong></td>
+                  <td id="gw-mchid">Not set</td>
+                  <td id="gw-apikey">Not set</td>
+                  <td id="gw-minamt">₹250</td>
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" id="gw-active" onchange="toggleGatewayActive(this.checked)">
+                      <span class="slider"></span>
+                    </label>
+                    <span id="gw-status-text" style="font-size:11px;font-weight:700;margin-left:6px;color:#6b7280;">OFF</span>
+                  </td>
+                  <td><button class="btn btn-primary" onclick="openGatewayModal()">Edit</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. SYSTEM SETTINGS -->
+      <section id="tab-settings" class="section">
+
+        <!-- Change Admin ID & Password -->
+        <div class="settings-card">
+          <div class="settings-card-head">🔑 Admin Login Credentials (Change ID &amp; Password)</div>
+          <div class="settings-card-body">
+            <form onsubmit="changeAdminCredentials(event)">
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="field">
+                  <label>Current Admin Username</label>
+                  <input id="curAdminUser" type="text" required placeholder="Current username" />
+                </div>
+                <div class="field">
+                  <label>Current Admin Password</label>
+                  <div class="pass-wrap">
+                    <input id="curAdminPass" type="password" required placeholder="Current password" style="padding-right:38px;" />
+                    <button type="button" class="pass-toggle" onclick="togglePassVisibility('curAdminPass')">👁</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label>New Admin Username</label>
+                  <input id="newAdminUser" type="text" required minlength="3" placeholder="New username" />
+                </div>
+                <div class="field">
+                  <label>New Admin Password</label>
+                  <div class="pass-wrap">
+                    <input id="newAdminPass" type="password" required minlength="6" placeholder="Min 6 characters" style="padding-right:38px;" />
+                    <button type="button" class="pass-toggle" onclick="togglePassVisibility('newAdminPass')">👁</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Confirm New Password</label>
+                <input id="confirmAdminPass" type="password" required minlength="6" placeholder="Re-enter new password" />
+              </div>
+              <div class="amber-banner">⚠️ Credentials Firebase RTDB (`settings/adminAuth`) mein SHA-256 hash ke saath sync honge. Change ke baad naye ID/Password se login karein.</div>
+              <button type="submit" class="settings-btn">🔐 Update Admin ID &amp; Password</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- General Settings -->
+        <div class="settings-card">
+          <div class="settings-card-head">⚙️ General Settings</div>
+          <div class="settings-card-body">
+            <form onsubmit="saveGeneralSettings(event)">
+              <div class="field" style="margin-bottom:12px;"><label>Site Title</label><input id="gsTitle" value="Smart Bazaar" /></div>
+              <div class="field" style="margin-bottom:12px;"><label>Signup Bonus</label><div class="input-group"><span class="input-group-prefix">₹</span><input id="gsSignupBonus" type="number" value="20" /></div></div>
+              <div class="field" style="margin-bottom:12px;"><label>Referral Bonus</label><div class="input-group"><span class="input-group-prefix">₹</span><input id="gsRefBonus" type="number" value="0" /></div></div>
+              <div class="field">
+                <label>Theme Color</label>
+                <select id="gsTheme"><option value="Green">Green</option><option value="Pink">Pink</option><option value="Indigo">Indigo</option><option value="Blue" selected>Blue</option></select>
+              </div>
+              <button type="submit" class="settings-btn">💾 Save General Settings</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Branding Settings -->
+        <div class="settings-card">
+          <div class="settings-card-head">🎨 Branding Settings (Website Logo)</div>
+          <div class="settings-card-body">
+            <div class="form-grid" style="margin-bottom:14px;">
+              <div class="field"><label>Website Display Name</label><input id="brandSiteName" value="SMART BAZAAR" /></div>
+              <div class="field"><label>Logo Image URL (Direct link)</label><input id="brandLogoUrl" placeholder="https://example.com/logo.png" /></div>
+            </div>
+            <button type="button" class="settings-btn" style="margin-top:0;margin-bottom:14px;" onclick="saveBrandUrl()">💾 Save Logo URL &amp; Name</button>
+            <div class="field" style="margin-bottom:14px;">
+              <label>Main Logo (File Upload)</label>
+              <div class="file-row"><input type="file" id="brandLogoFile" accept="image/*" /><button type="button" class="btn btn-outline" onclick="uploadBrandAsset('brandLogoFile', 'logo')">⬆ Upload</button></div>
+            </div>
+            <div class="field">
+              <label>Favicon</label>
+              <div class="file-row"><input type="file" id="brandFaviconFile" accept="image/*" /><button type="button" class="btn btn-outline" onclick="uploadBrandAsset('brandFaviconFile', 'favicon')">⬆ Upload</button></div>
+            </div>
+            <div class="info-banner">ℹ️ Changes will sync live to the Smart Bazaar app via Firebase.</div>
+          </div>
+        </div>
+
+        <!-- Recharge Settings (Minimum Recharge & Choose Amounts) -->
+        <div class="settings-card">
+          <div class="settings-card-head">💳 Recharge Settings (Min Recharge &amp; Choose Amounts)</div>
+          <div class="settings-card-body">
+            <form onsubmit="saveRechargeSettings(event)">
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="field">
+                  <label>Minimum Recharge (₹)</label>
+                  <div class="input-group"><span class="input-group-prefix">₹</span><input id="recMinAmount" type="number" min="1" value="250" required /></div>
+                </div>
+                <div class="field">
+                  <label>HOT Badge Amount (₹)</label>
+                  <div class="input-group"><span class="input-group-prefix">₹</span><input id="recHotAmount" type="number" min="0" value="520" /></div>
+                </div>
+              </div>
+              <div class="field">
+                <label>Choose Amounts (comma separated)</label>
+                <input id="recAmountsList" type="text" value="720,285,520,1000,2000,4785,5785,6785" placeholder="720,285,520,1000,2000,4785,5785,6785" required />
+              </div>
+              <div class="info-banner">ℹ️ Yeh values live <code>settings/recharge</code> mein save hongi aur app ke Add Money page par dikhengi.</div>
+              <button type="submit" class="settings-btn">💾 Save Recharge Settings</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Welcome Popup Editor -->
+        <div class="settings-card">
+          <div class="settings-card-head">🎉 Welcome Popup Settings</div>
+          <div class="settings-card-body">
+            <form onsubmit="saveWelcomePopupSettings(event)">
+              <div class="form-grid">
+                <div class="field"><label>Popup Title</label><input id="wpTitle" value="Welcome to Smart Bazaar" required /></div>
+                <div class="field"><label>Launch Date</label><input id="wpLaunchDate" value="21 Dec 2026" /></div>
+                <div class="field"><label>Minimum Recharge Text</label><input id="wpMinRecharge" value="₹250" /></div>
+                <div class="field"><label>Minimum Withdrawal Text</label><input id="wpMinWithdraw" value="₹120" /></div>
+                <div class="field"><label>Withdrawal Time</label><input id="wpWithdrawTime" value="00:00 - 23:59" /></div>
+                <div class="field"><label>Team Commission</label><input id="wpCommission" value="10%" /></div>
+              </div>
+              <div class="field" style="margin-top:12px;"><label>Official Telegram Channel URL</label><input id="wpTelegramUrl" type="url" placeholder="https://t.me/your_channel_username" /></div>
+              <button type="submit" class="settings-btn">💾 Save Welcome Popup</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Commission Structure -->
+        <div class="settings-card">
+          <div class="settings-card-head">📊 Commission Structure</div>
+          <div class="settings-card-body">
+            <form onsubmit="saveCommissionSettings(event)">
+              <div class="field" style="margin-bottom:12px;"><label>Level 1 Commission</label><div class="input-group"><span class="input-group-prefix">%</span><input id="csL1" type="number" value="10" /></div></div>
+              <div class="field" style="margin-bottom:12px;"><label>Level 2 Commission</label><div class="input-group"><span class="input-group-prefix">%</span><input id="csL2" type="number" value="5" /></div></div>
+              <div class="field"><label>Level 3 Commission</label><div class="input-group"><span class="input-group-prefix">%</span><input id="csL3" type="number" value="2" /></div></div>
+              <div class="amber-banner">⚠️ Commission percentages are applied to each level's referral earnings.</div>
+              <button type="submit" class="settings-btn">💾 Update Commissions</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Withdrawal Settings -->
+        <div class="settings-card">
+          <div class="settings-card-head">🏧 Withdrawal Settings</div>
+          <div class="settings-card-body">
+            <form onsubmit="saveWithdrawSettings(event)">
+              <div class="form-grid" style="margin-bottom:12px;">
+                <div class="field"><label>Withdrawal Fee (%)</label><div class="input-group"><span class="input-group-prefix">%</span><input id="wsFee" type="number" value="0" /></div></div>
+                <div class="field"><label>Withdrawal Status</label><select id="wsStatus"><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div>
+              </div>
+              <div class="field" style="margin-bottom:12px;">
+                <label>Require VIP Plan for Withdrawal?</label>
+                <select id="setReqVip"><option value="false">No (Allow Direct Withdraw)</option><option value="true">Yes (Show VIP Popup on Withdraw)</option></select>
+              </div>
+              <div class="form-grid">
+                <div class="field"><label>Tier 1 Max Recharge (₹)</label><input id="wsTier1Limit" type="number" value="720" /></div>
+                <div class="field"><label>Tier 1 Required Plan Name</label><input id="wsTier1Name" value="₹720 VIP Plan" /></div>
+                <div class="field"><label>Tier 2 Max Recharge (₹)</label><input id="wsTier2Limit" type="number" value="2000" /></div>
+                <div class="field"><label>Tier 2 Required Plan Name</label><input id="wsTier2Name" value="VIP 2 Plan" /></div>
+              </div>
+              <button type="submit" class="settings-btn">💾 Update Withdrawal Settings</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Social Channels -->
+        <div class="settings-card">
+          <div class="settings-card-head">✈️ Social Channels</div>
+          <div class="settings-card-body">
+            <form onsubmit="saveSocialSettings(event)">
+              <div class="field" style="margin-bottom:12px;"><label>Telegram Support</label><input id="scSupport" placeholder="@solarpower_support" /></div>
+              <div class="field" style="margin-bottom:12px;"><label>Telegram Channel</label><input id="scChannel" placeholder="https://t.me/solarpower_official" /></div>
+              <div class="field" style="margin-bottom:12px;"><label>Withdraw Channel</label><input id="scWithdraw" placeholder="https://t.me/solarpower_payouts" /></div>
+              <div class="field" style="margin-bottom:12px;"><label>Recharge Channel</label><input id="scRecharge" placeholder="https://t.me/solarpower_recharge" /></div>
+              <div class="field"><label>Register Channel</label><input id="scRegister" placeholder="https://t.me/solarpower_app" /></div>
+              <button type="submit" class="settings-btn">💾 Update Social Settings</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Missions Settings -->
+        <div class="settings-card">
+          <div class="settings-card-head">🎯 Missions Settings</div>
+          <div class="settings-card-body">
+            <form onsubmit="saveMissionsSettings(event)">
+              <div class="missions-grid">
+                <div class="mission-box"><h4>Task 1</h4><div class="field" style="margin-bottom:8px;"><label>Invites</label><input id="m1Inv" type="number" value="10" /></div><div class="field"><label>Reward (₹)</label><input id="m1Rew" type="number" value="800" /></div></div>
+                <div class="mission-box"><h4>Task 2</h4><div class="field" style="margin-bottom:8px;"><label>Invites</label><input id="m2Inv" type="number" value="25" /></div><div class="field"><label>Reward (₹)</label><input id="m2Rew" type="number" value="1200" /></div></div>
+                <div class="mission-box"><h4>Task 3</h4><div class="field" style="margin-bottom:8px;"><label>Invites</label><input id="m3Inv" type="number" value="50" /></div><div class="field"><label>Reward (₹)</label><input id="m3Rew" type="number" value="2400" /></div></div>
+                <div class="mission-box"><h4>Task 4</h4><div class="field" style="margin-bottom:8px;"><label>Invites</label><input id="m4Inv" type="number" value="100" /></div><div class="field"><label>Reward (₹)</label><input id="m4Rew" type="number" value="4000" /></div></div>
+                <div class="mission-box"><h4>Task 5</h4><div class="field" style="margin-bottom:8px;"><label>Invites</label><input id="m5Inv" type="number" value="200" /></div><div class="field"><label>Reward (₹)</label><input id="m5Rew" type="number" value="8000" /></div></div>
+                <div class="mission-box"><h4>Task 6</h4><div class="field" style="margin-bottom:8px;"><label>Invites</label><input id="m6Inv" type="number" value="500" /></div><div class="field"><label>Reward (₹)</label><input id="m6Rew" type="number" value="32000" /></div></div>
+              </div>
+              <button type="submit" class="settings-btn">💾 Update Missions Settings</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal-overlay" id="planModal" onclick="if(event.target===this) closeModal('planModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="planModalTitle">Add Product</h3><button class="btn btn-outline" onclick="closeModal('planModal')">✕</button></div>
+      <form onsubmit="savePlan(event)">
+        <input type="hidden" id="editPlanIdx" value="-1" />
+        <div class="field" style="margin-bottom:10px;"><label>Product Name</label><input id="pName" required placeholder="e.g. Offer Plan - Daily Withdrawal" /></div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div class="field"><label>Type</label><select id="pType"><option value="Normal">Normal</option><option value="VIP">VIP</option></select></div>
+          <div class="field"><label>Price (₹)</label><input id="pPrice" type="number" required /></div>
+          <div class="field"><label>Daily Income (₹)</label><input id="pDaily" type="number" required /></div>
+          <div class="field"><label>Duration (Days)</label><input id="pDays" type="number" required /></div>
+        </div>
+        <div class="field" style="margin-bottom:14px;"><label>Image URL (optional)</label><input id="pImage" placeholder="https://..." /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit User Balance Modal -->
+  <div class="modal-overlay" id="userBalModal" onclick="if(event.target===this) closeModal('userBalModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="userBalTitle">Edit User Balance</h3><button class="btn btn-outline" onclick="closeModal('userBalModal')">✕</button></div>
+      <form onsubmit="saveUserBalance(event)">
+        <input type="hidden" id="editUserIdx" />
+        <div class="field" style="margin-bottom:10px;"><label>Recharge Balance (₹)</label><input id="uRecBal" type="number" required /></div>
+        <div class="field" style="margin-bottom:10px;"><label>Active Balance (₹)</label><input id="uActBal" type="number" required /></div>
+        <div class="field" style="margin-bottom:10px;"><label>Income Balance (₹)</label><input id="uIncBal" type="number" required /></div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>VIP Status</label>
+          <select id="uHasVip"><option value="false">No VIP</option><option value="true">VIP Active</option></select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Update User</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Payment Gateway Modal -->
+  <div class="modal-overlay" id="gatewayModal" onclick="if(event.target===this) closeModal('gatewayModal')">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Edit WatchPay Gateway</h3><button class="btn btn-outline" onclick="closeModal('gatewayModal')">✕</button></div>
+      <form onsubmit="saveGateway(event)">
+        <div class="field" style="margin-bottom:12px;"><label>Merchant ID</label><input id="input-mchid" type="text" required placeholder="e.g. 222887002" /></div>
+        <div class="field" style="margin-bottom:12px;"><label>API Key</label><input id="input-apikey" type="text" required placeholder="Enter WatchPay Pay Key" /></div>
+        <div class="field" style="margin-bottom:16px;"><label>Minimum Recharge Amount (₹)</label><input id="input-minamt" type="number" min="1" required placeholder="e.g. 250" /></div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('gatewayModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ===== ADMIN LOGIN PROTECTION + DYNAMIC CREDENTIAL CHANGE =====
+    const DEFAULT_ADMIN_AUTH = {
+      user: 'admin',
+      passHash: null,
+      passPlainFallback: 'Solar@2026'
+    };
+    let currentAdminAuth = {
+      user: DEFAULT_ADMIN_AUTH.user,
+      passHash: null,
+      passPlainFallback: DEFAULT_ADMIN_AUTH.passPlainFallback
+    };
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function checkAdminSession() {
+      const isLoggedIn = sessionStorage.getItem('sp_admin_auth') === 'true';
+      document.getElementById('adminLoginOverlay').classList.toggle('hidden', isLoggedIn);
+    }
+
+    async function loadAdminCredentials() {
+      const snap = await db.ref('settings/adminAuth').once('value');
+      const data = snap.val();
+      if (data && data.user && data.passHash) {
+        currentAdminAuth = { user: String(data.user), passHash: String(data.passHash), passPlainFallback: null };
+      } else {
+        currentAdminAuth = {
+          user: DEFAULT_ADMIN_AUTH.user,
+          passHash: await sha256Hex(DEFAULT_ADMIN_AUTH.passPlainFallback),
+          passPlainFallback: DEFAULT_ADMIN_AUTH.passPlainFallback
+        };
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginErr');
+
+      if (!currentAdminAuth.passHash) await loadAdminCredentials();
+      const enteredHash = await sha256Hex(p);
+      const validUser = u === currentAdminAuth.user;
+      const validPass = enteredHash === currentAdminAuth.passHash ||
+        (currentAdminAuth.passPlainFallback && p === currentAdminAuth.passPlainFallback);
+
+      if (validUser && validPass) {
+        sessionStorage.setItem('sp_admin_auth', 'true');
+        sessionStorage.setItem('sp_admin_user', u);
+        err.classList.remove('show');
+        document.getElementById('adminLoginOverlay').classList.add('hidden');
+        showToast('Welcome back, Admin!');
+      } else {
+        err.classList.add('show');
+      }
+    }
+
+    async function changeAdminCredentials(e) {
+      e.preventDefault();
+      const curUser = document.getElementById('curAdminUser').value.trim();
+      const curPass = document.getElementById('curAdminPass').value;
+      const newUser = document.getElementById('newAdminUser').value.trim();
+      const newPass = document.getElementById('newAdminPass').value;
+      const confirmPass = document.getElementById('confirmAdminPass').value;
+
+      if (!currentAdminAuth.passHash) await loadAdminCredentials();
+      const curHash = await sha256Hex(curPass);
+      const curOk = curUser === currentAdminAuth.user &&
+        (curHash === currentAdminAuth.passHash ||
+          (currentAdminAuth.passPlainFallback && curPass === currentAdminAuth.passPlainFallback));
+
+      if (!curOk) { showToast('Current Admin ID ya Password galat hai!'); return; }
+      if (newUser.length < 3) { showToast('New username kam se kam 3 characters ka ho!'); return; }
+      if (newPass.length < 6) { showToast('New password kam se kam 6 characters ka ho!'); return; }
+      if (newPass !== confirmPass) { showToast('New password aur confirm password match nahi kar rahe!'); return; }
+
+      const newHash = await sha256Hex(newPass);
+      await db.ref('settings/adminAuth').set({
+        user: newUser,
+        passHash: newHash,
+        updatedAt: new Date().toISOString()
+      });
+
+      currentAdminAuth = { user: newUser, passHash: newHash, passPlainFallback: null };
+      sessionStorage.setItem('sp_admin_user', newUser);
+      e.target.reset();
+      showToast('Admin ID & Password update ho gaya! Agli login mein naye credentials use karein.');
+    }
+
+    function handleAdminLogout() {
+      sessionStorage.removeItem('sp_admin_auth');
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('adminLoginOverlay').classList.remove('hidden');
+      showToast('Logged out successfully!');
+    }
+
+    function togglePassVisibility(inputId) {
+      const inp = document.getElementById(inputId);
+      if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    checkAdminSession();
+    loadAdminCredentials();
+
+    // ===== DATA STORE (Synced with Firebase) =====
+    function normalizeAdminMember(raw, key = '') {
+      const m = raw && typeof raw === 'object' ? raw : {};
+      const rawPhone = String(m.mobile || m.phone || key || '').trim();
+      const digits = rawPhone.replace(/\D/g, '');
+      const mobile = digits || (rawPhone && rawPhone !== 'undefined' ? rawPhone : '-');
+      const keyRef = String(key || digits || rawPhone || '');
+      const vipTier = String(m.vipTier || '').toUpperCase();
+      return {
+        ...m,
+        _key: keyRef,
+        id: m.id || (digits ? `SP-${digits.slice(-4)}` : (keyRef ? `SP-${keyRef}` : 'N/A')),
+        name: m.name || (digits ? `User ${digits.slice(-4)}` : 'User'),
+        mobile,
+        password: m.password || '',
+        pin: m.pin || '',
+        rechargeBalance: Number(m.rechargeBalance ?? 0),
+        activeBalance: Number(m.activeBalance ?? m.balance ?? 0),
+        totalIncome: Number(m.totalIncome ?? 0),
+        hasVip: Boolean(m.hasVip || (vipTier && vipTier !== 'VIP0')),
+        blocked: Boolean(m.blocked)
+      };
+    }
+
+    function parseUsersSnapshot(snapshotVal) {
+      if (!snapshotVal) return [];
+      if (Array.isArray(snapshotVal)) {
+        return snapshotVal
+          .map((item, idx) => item ? normalizeAdminMember(item, String(idx)) : null)
+          .filter(Boolean);
+      }
+      if (typeof snapshotVal === 'object') {
+        return Object.entries(snapshotVal)
+          .map(([key, item]) => item ? normalizeAdminMember(item, String(key)) : null)
+          .filter(Boolean);
+      }
+      return [];
+    }
+
+    function saveMemberPatch(member, patch) {
+      const targetKey = member?._key || String(member?.mobile || '').replace(/\D/g, '');
+      if (!targetKey) return;
+      db.ref('users/' + encodeURIComponent(targetKey)).update(patch);
+    }
+
+    let members = [
+      normalizeAdminMember({ id: 'SP-1080', name: 'Demo User', mobile: '9876543210', password: '', pin: '', rechargeBalance: 0, activeBalance: 5, totalIncome: 5, hasVip: false, blocked: false }, '9876543210'),
+      normalizeAdminMember({ id: 'SP-1081', name: 'Rahul Verma', mobile: '9811223344', password: '', pin: '', rechargeBalance: 720, activeBalance: 1250, totalIncome: 1250, hasVip: true, blocked: false }, '9811223344')
+    ];
+    let products = [
+      { name: 'Offer Plan–Daily Withdrawal', type: 'Normal', price: 720, daily: 4354, days: 2, icon: '☀️', image: '' },
+      { name: 'Vip Special – Daily Withdrawal', type: 'VIP', price: 600, daily: 3806, days: 2, icon: '👑', image: '' }
+    ];
+    let withdrawals = [{ id: 'WD-401', user: 'SP-1081 (Rahul)', method: 'UPI: rahul@okaxis', amount: 500, status: 'Pending', category: 'investor' }];
+    let recharges = [{ id: 'RC-901', user: 'SP-1081 (Rahul)', amount: 720, utr: 'WatchPay', date: '21 Dec 2026', status: 'Pending' }];
+    let bloggers = [{ id: 'BL-101', name: 'Tech Review YT', link: 'youtube.com/@demo', amount: 260, status: 'Pending' }];
+    let redeemCodes = [{ code: 'SMART50', amount: 50, used: 12, limit: 50, active: true }];
+    let transactions = [
+      { id: 'TX-101', user: 'SP-1081', type: 'Recharge', amount: 720, date: '21 Dec', note: 'WatchPay Deposit' },
+      { id: 'TX-102', user: 'SP-1081', type: 'Withdraw', amount: 500, date: '21 Dec', note: 'Bank Payout' }
+    ];
+    let metaStats = { spinBonus: 200365, siteVisits: 1000 };
+
+    function fmt(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2600); }
+    function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('sidebarOverlay').classList.add('show'); }
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+    function showTab(id, title, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('.nav-item, .sub-item').forEach(n => n.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('breadcrumbCurrent').textContent = title;
+      closeSidebar();
+    }
+    function jumpToTab(id, title) {
+      const btn = [...document.querySelectorAll('.nav-item')].find(b => b.getAttribute('onclick')?.includes("'" + id + "'"));
+      showTab(id, title, btn);
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function renderKPIs() {
+      const totalWallet = members.reduce((s, m) => s + Number(m.rechargeBalance || 0) + Number(m.activeBalance || 0), 0);
+      const totalRec = recharges.filter(r => r.status === 'Approved').reduce((s, r) => s + Number(r.amount || 0), 0);
+      const totalWit = withdrawals.filter(w => w.status === 'Approved').reduce((s, w) => s + Number(w.amount || 0), 0);
+      const pendWit = withdrawals.filter(w => w.status === 'Pending').length;
+      const procWit = withdrawals.filter(w => w.status === 'Processing').length;
+      const pendInvAmt = withdrawals.filter(w => w.status === 'Pending' && w.category !== 'blogger').reduce((s, w) => s + Number(w.amount || 0), 0);
+      const pendBlogAmt = bloggers.filter(b => b.status === 'Pending').reduce((s, b) => s + Number(b.amount || 0), 0);
+
+      document.getElementById('navWitBadge').textContent = pendWit;
+      document.getElementById('navRecBadge').textContent = recharges.filter(r => r.status === 'Pending').length;
+
+      const cards = [
+        { label: 'Total Users', val: members.length, color: '#29b6f6', icon: '👥', tab: 'members', tabTitle: 'Total Members', pts: [2,3,2,5,4,8,12] },
+        { label: 'Wallet Balance', val: fmt(totalWallet), color: '#10b981', icon: '👛', tab: 'members', tabTitle: 'Total Members', pts: [5,6,5,7,8,9,11] },
+        { label: 'Total Recharge', val: fmt(totalRec), color: '#f59e0b', icon: '₹', tab: 'recharge', tabTitle: 'All Recharge', pts: [4,5,3,6,5,8,9] },
+        { label: 'Total Withdraw', val: fmt(totalWit), color: '#f59e0b', icon: '₹', tab: 'withdraw', tabTitle: 'All Withdraw', pts: [3,4,6,5,8,7,9] },
+        { label: 'Today Recharge', val: fmt(totalRec), color: '#29b6f6', icon: '₹', tab: 'recharge', tabTitle: 'All Recharge', pts: [2,4,3,5,4,6,8] },
+        { label: 'Today Withdraw', val: fmt(totalWit), color: '#ef4444', icon: '₹', tab: 'withdraw', tabTitle: 'All Withdraw', pts: [6,4,5,3,6,4,5] },
+        { label: 'Pending Withdraw', val: pendWit, color: '#29b6f6', icon: '₹', tab: 'withdraw', tabTitle: 'All Withdraw', pts: [3,6,4,5,4,7,5] },
+        { label: 'Processing Withdraw', val: procWit, color: '#10b981', icon: '₹', tab: 'withdraw', tabTitle: 'All Withdraw', pts: [2,3,2,4,6,5,7] },
+        { label: 'Spin Bonus', val: fmt(metaStats.spinBonus), color: '#29b6f6', icon: '₹', tab: 'spin', tabTitle: 'LuckySpin', pts: [4,5,6,5,7,9,11] },
+        { label: 'Pending Investor Withdraw', val: fmt(pendInvAmt), color: '#ef4444', icon: '₹', tab: 'withdraw', tabTitle: 'All Withdraw', pts: [5,3,6,4,5,3,6] },
+        { label: 'Pending Blogger Withdraw', val: fmt(pendBlogAmt), color: '#10b981', icon: '₹', tab: 'blogger', tabTitle: 'Blogger Payout', pts: [2,5,3,6,4,7,6] },
+        { label: 'Site Visits', val: metaStats.siteVisits.toLocaleString('en-IN'), color: '#f59e0b', icon: '👁', tab: 'settings', tabTitle: 'Settings', pts: [3,4,5,7,8,9,12] }
+      ];
+
+      document.getElementById('kpiGrid').innerHTML = cards.map((c, idx) => `
+        <div class="kpi-card">
+          <div class="kpi-top"><div class="kpi-ico" style="background:${c.color}">${c.icon}</div><div class="kpi-meta"><div class="kpi-label">${c.label}</div><div class="kpi-val">${c.val}</div></div></div>
+          <div class="kpi-link-row"><button class="view-all" onclick="jumpToTab('${c.tab}','${c.tabTitle}')">View All →</button></div>
+          <div class="spark-wrap"><canvas id="spark-${idx}"></canvas></div>
+        </div>
+      `).join('');
+
+      cards.forEach((c, idx) => {
+        new Chart(document.getElementById('spark-' + idx), {
+          type: 'line',
+          data: { labels: c.pts.map((_, i) => i), datasets: [{ data: c.pts, borderColor: c.color, borderWidth: 2, backgroundColor: c.color + '26', fill: true, tension: 0.45, pointRadius: 0 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false, min: 0 } } }
+        });
+      });
+
+      renderCharts(totalRec, totalWit, metaStats.spinBonus);
+    }
+
+    let regChartInst = null, txChartInst = null;
+    function renderCharts(recAmt, witAmt, earnAmt) {
+      const regCtx = document.getElementById('regChart');
+      if (regChartInst) regChartInst.destroy();
+      regChartInst = new Chart(regCtx, {
+        type: 'line',
+        data: { labels: ['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Day 7','Day 8','Day 9','Day 10'], datasets: [{ label: 'Users', data: [1,1,2,2,2,3,4,15,68,Math.max(members.length, 108)], borderColor: '#059669', borderWidth: 2, fill: false, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      const txData = [Math.max(recAmt, 0), Math.max(witAmt, 0), Math.max(earnAmt, 0)];
+      const total = txData.reduce((a, b) => a + b, 0);
+      const txCtx = document.getElementById('txChart');
+      if (txChartInst) txChartInst.destroy();
+      txChartInst = new Chart(txCtx, {
+        type: 'doughnut',
+        data: { labels: ['Recharge', 'Withdraw', 'Earning'], datasets: [{ data: total === 0 ? [1, 1, 1] : txData, backgroundColor: ['#f59e0b', '#10b981', '#8b5cf6'], borderWidth: 0 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '68%', plugins: { legend: { display: false } } }
+      });
+      document.getElementById('txLegend').innerHTML = `
+        <div class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>Recharge: ${fmt(recAmt)}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#10b981"></span>Withdraw: ${fmt(witAmt)}</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#8b5cf6"></span>Earning: ${fmt(earnAmt)}</div>
+      `;
+    }
+
+    function renderMembers(filter = '') {
+      const q = filter.toLowerCase();
+      document.getElementById('membersBody').innerHTML = members
+        .map((m, i) => ({ m, i }))
+        .filter(({ m }) => (m.name || '').toLowerCase().includes(q) || (m.mobile || '').includes(q) || (m.id || '').toLowerCase().includes(q))
+        .map(({ m, i }) => {
+          const mobileDisplay = m.mobile && m.mobile !== '-' ? `+91 ${m.mobile}` : '-';
+          return `
+          <tr>
+            <td><strong>${m.id || '-'}</strong></td><td>${m.name || 'User'}</td><td>${mobileDisplay}</td>
+            <td><code class="cred">${m.password || '-'}</code></td><td><code class="cred">${m.pin || '-'}</code></td>
+            <td><strong>${fmt(m.rechargeBalance)}</strong></td><td><strong>${fmt(m.activeBalance)}</strong></td>
+            <td><strong>${fmt(m.totalIncome || 0)}</strong> <button class="btn btn-success" style="padding:3px 7px;font-size:11px;" onclick="quickAddIncome(${i})">+ Income</button></td>
+            <td><span class="badge ${m.hasVip ? 'vip' : 'pending'}">${m.hasVip ? 'VIP Active' : 'No VIP'}</span></td>
+            <td><span class="badge ${m.blocked ? 'blocked' : 'active'}">${m.blocked ? 'Blocked' : 'Active'}</span></td>
+            <td class="actions"><button class="btn btn-info" onclick="openEditUser(${i})">Edit Bal / VIP</button><button class="btn ${m.blocked ? 'btn-success' : 'btn-danger'}" onclick="toggleBlock(${i})">${m.blocked ? 'Unblock' : 'Block'}</button></td>
+          </tr>
+        `;
+        }).join('');
+    }
+    function quickAddIncome(i) {
+      const m = members[i]; if (!m) return;
+      const val = prompt(`${m.name} (${m.id}) ke Income Balance mein kitna add/minus karein?`);
+      if (val === null) return;
+      const amt = Number(val);
+      if (isNaN(amt) || amt === 0) return showToast('Sahi amount daalein!');
+      const nextIncome = Math.max(0, Number(m.totalIncome || 0) + amt);
+      m.totalIncome = nextIncome;
+      saveMemberPatch(m, { totalIncome: nextIncome });
+      renderMembers(); renderKPIs();
+    }
+    function openEditUser(i) {
+      const m = members[i];
+      document.getElementById('editUserIdx').value = i;
+      document.getElementById('userBalTitle').textContent = `Edit ${m.name} (${m.id})`;
+      document.getElementById('uRecBal').value = m.rechargeBalance || 0;
+      document.getElementById('uActBal').value = m.activeBalance || 0;
+      document.getElementById('uIncBal').value = m.totalIncome || 0;
+      document.getElementById('uHasVip').value = String(Boolean(m.hasVip));
+      document.getElementById('userBalModal').classList.add('show');
+    }
+    function saveUserBalance(e) {
+      e.preventDefault();
+      const i = Number(document.getElementById('editUserIdx').value);
+      const m = members[i]; if (!m) return;
+      const rechargeBalance = Number(document.getElementById('uRecBal').value);
+      const activeBalance = Number(document.getElementById('uActBal').value);
+      const totalIncome = Number(document.getElementById('uIncBal').value);
+      const hasVip = document.getElementById('uHasVip').value === 'true';
+      Object.assign(m, { rechargeBalance, activeBalance, balance: activeBalance, totalIncome, hasVip, vipTier: hasVip ? (m.vipTier && m.vipTier !== 'VIP0' ? m.vipTier : 'VIP1') : 'VIP0' });
+      saveMemberPatch(m, { rechargeBalance, activeBalance, balance: activeBalance, totalIncome, hasVip, vipTier: m.vipTier });
+      renderMembers(); renderKPIs(); closeModal('userBalModal'); showToast('User updated live!');
+    }
+    function toggleBlock(i) {
+      const m = members[i]; if (!m) return;
+      m.blocked = !m.blocked;
+      saveMemberPatch(m, { blocked: m.blocked });
+      renderMembers();
+    }
+    function openAddUserModal() {
+      const name = prompt('Enter user name:'); if (!name) return;
+      const mobile = (prompt('Enter 10-digit mobile:') || '9999999999').replace(/\D/g, '');
+      const newUser = normalizeAdminMember({ id: 'SP-' + mobile.slice(-4), name, mobile, phone: mobile, password: '', pin: '', rechargeBalance: 0, activeBalance: 5, totalIncome: 5, hasVip: false, blocked: false }, mobile);
+      members.push(newUser);
+      db.ref('users/' + encodeURIComponent(mobile)).update(newUser);
+      renderMembers(); renderKPIs();
+    }
+
+    function renderProducts() {
+      document.getElementById('productsBody').innerHTML = products.map((p, i) => `
+        <tr>
+          <td><div class="prod-thumb">${p.image ? `<img src="${p.image}" />` : (p.icon || '☀️')}</div></td>
+          <td><strong>${p.name}</strong></td><td><span class="badge ${p.type === 'VIP' ? 'vip' : 'active'}">${p.type}</span></td>
+          <td>${fmt(p.price)}</td><td style="color:#4f46e5;font-weight:700">${fmt(p.daily)}</td><td>${p.days} day(s)</td>
+          <td class="actions"><button class="btn btn-outline" onclick="openPlanModal(${i})">Edit</button><button class="btn btn-danger" onclick="delPlan(${i})">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+    function openPlanModal(i) {
+      document.getElementById('editPlanIdx').value = i;
+      if (i >= 0) {
+        const p = products[i];
+        document.getElementById('planModalTitle').textContent = 'Edit Product';
+        document.getElementById('pName').value = p.name; document.getElementById('pType').value = p.type;
+        document.getElementById('pPrice').value = p.price; document.getElementById('pDaily').value = p.daily;
+        document.getElementById('pDays').value = p.days; document.getElementById('pImage').value = p.image || '';
+      } else {
+        document.getElementById('planModalTitle').textContent = 'Add Product';
+        document.getElementById('pName').value = ''; document.getElementById('pType').value = 'Normal';
+        document.getElementById('pPrice').value = ''; document.getElementById('pDaily').value = '';
+        document.getElementById('pDays').value = '2'; document.getElementById('pImage').value = '';
+      }
+      document.getElementById('planModal').classList.add('show');
+    }
+    function savePlan(e) {
+      e.preventDefault();
+      const i = Number(document.getElementById('editPlanIdx').value);
+      const item = { name: document.getElementById('pName').value.trim(), type: document.getElementById('pType').value, price: Number(document.getElementById('pPrice').value), daily: Number(document.getElementById('pDaily').value), days: Number(document.getElementById('pDays').value), icon: document.getElementById('pType').value === 'VIP' ? '👑' : '☀️', image: document.getElementById('pImage').value.trim() };
+      if (i >= 0) products[i] = item; else products.push(item);
+      db.ref('plans').set(products); renderProducts(); closeModal('planModal'); showToast('Product synced!');
+    }
+    function delPlan(i) { products.splice(i, 1); db.ref('plans').set(products); renderProducts(); }
+
+    function renderTransactions(filter = 'all') {
+      document.getElementById('transactionsBody').innerHTML = transactions.filter(t => filter === 'all' || t.type === filter)
+        .map(t => `<tr><td><strong>${t.id}</strong></td><td>${t.user}</td><td><span class="badge ${t.type === 'Withdraw' ? 'debit' : 'credit'}">${t.type}</span></td><td><strong>${fmt(t.amount)}</strong></td><td>${t.date}</td><td>${t.note}</td></tr>`).join('');
+    }
+    function normalizeWithdrawalRecord(raw, key = '') {
+      const w = raw && typeof raw === 'object' ? raw : {};
+      const id = w.id || w.withdrawId || key || 'N/A';
+      const user = w.user || w.phone || w.mobile || '-';
+      const method = w.method || w.payoutMethod || w.bank || (w.bankName && w.account ? `${w.bankName} ••••${String(w.account).slice(-4)}` : (w.bankName || '-'));
+      const status = w.status || 'Pending';
+      return {
+        ...w,
+        _key: String(key || id),
+        id,
+        user,
+        method,
+        amount: Number(w.amount || 0),
+        status
+      };
+    }
+
+    function renderWithdrawals(filter = 'all') {
+      const list = withdrawals.map((w, i) => ({ w: normalizeWithdrawalRecord(w, w?._key || w?.id || w?.withdrawId || String(i)), i }));
+      document.getElementById('withdrawBody').innerHTML = list
+        .filter(({ w }) => filter === 'all' || w.status === filter)
+        .map(({ w, i }) => {
+          const stLower = String(w.status || 'pending').toLowerCase();
+          const canAct = w.status === 'Pending' || w.status === 'Processing';
+          return `<tr><td><strong>${w.id}</strong></td><td>${w.user}</td><td>${w.method}</td><td><strong>${fmt(w.amount)}</strong></td><td><span class="badge ${stLower}">${w.status}</span></td><td class="actions">${canAct ? `<button class="btn btn-info" onclick="setWit(${i},'Processing')">Processing</button><button class="btn btn-success" onclick="setWit(${i},'Approved')">Approve</button><button class="btn btn-danger" onclick="setWit(${i},'Rejected')">Reject</button>` : 'Done'}</td></tr>`;
+        }).join('');
+    }
+    function setWit(i, st) {
+      const w = withdrawals[i];
+      if (!w) return;
+      const norm = normalizeWithdrawalRecord(w, w?._key || w?.id || w?.withdrawId || String(i));
+      w.status = st;
+      if (norm._key && !Array.isArray(withdrawals)) {
+        db.ref('withdrawals/' + encodeURIComponent(norm._key)).update({ status: st });
+      } else {
+        db.ref('withdrawals').set(withdrawals);
+      }
+      const userPhone = String(norm.phone || norm.user || '').replace(/\D/g, '');
+      const wid = String(norm.withdrawId || norm.id || norm._key || '');
+      if (userPhone) {
+        db.ref('users/' + encodeURIComponent(userPhone) + '/withdrawals').once('value').then(snap => {
+          const arr = snap.val();
+          if (Array.isArray(arr)) {
+            let changed = false;
+            const nextArr = arr.map(item => {
+              if (!item || typeof item !== 'object') return item;
+              const matchId = wid && (String(item.withdrawId || item.id || '') === wid);
+              const matchAmtDate = Number(item.amount) === Number(norm.amount) && (!norm.date || !item.date || String(item.date) === String(norm.date));
+              if (matchId || matchAmtDate) {
+                changed = true;
+                return { ...item, id: item.id || wid, withdrawId: item.withdrawId || wid, status: st };
+              }
+              return item;
+            });
+            if (changed) db.ref('users/' + encodeURIComponent(userPhone) + '/withdrawals').set(nextArr);
+          }
+        }).catch(() => {});
+      }
+      renderWithdrawals(); renderKPIs();
+    }
+    function renderRecharges() {
+      document.getElementById('rechargeBody').innerHTML = recharges.map((r, i) => `<tr><td><strong>${r.id}</strong></td><td>${r.user}</td><td><strong>${fmt(r.amount)}</strong></td><td>${r.utr}</td><td>${r.date}</td><td><span class="badge ${r.status.toLowerCase()}">${r.status}</span></td><td class="actions">${r.status === 'Pending' ? `<button class="btn btn-success" onclick="setRec(${i},'Approved')">Approve</button><button class="btn btn-danger" onclick="setRec(${i},'Rejected')">Reject</button>` : 'Done'}</td></tr>`).join('');
+    }
+    function setRec(i, st) {
+      const r = recharges[i];
+      if (!r) return;
+      const wasApproved = String(r.status || '').toLowerCase() === 'approved';
+      r.status = st;
+      const recKey = r._key || r.orderId || r.id || '';
+      if (recKey && !Array.isArray(recharges)) {
+        db.ref('recharges/' + encodeURIComponent(recKey)).update({ status: st });
+      } else {
+        db.ref('recharges').set(recharges);
+      }
+      if (st === 'Approved' && !wasApproved && !r.notified) {
+        const phone = String(r.phone || r.user || '').replace(/\D/g, '');
+        const amt = Number(r.amount || 0);
+        const orderId = String(r.orderId || r.id || recKey || '-');
+        if (phone) {
+          fetch('/api/telegram-notify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              eventType: 'recharge',
+              phone,
+              amount: amt,
+              extra: {
+                userId: phone,
+                name: r.name || `User ${phone.slice(-4)}`,
+                gateway: r.utr || 'WatchPay',
+                orderId,
+                status: 'Approved',
+                date: r.date || new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', hour12: true }),
+              },
+            }),
+          }).then(res => {
+            if (res.ok) {
+              r.notified = true;
+              if (recKey && !Array.isArray(recharges)) {
+                db.ref('recharges/' + encodeURIComponent(recKey)).update({ notified: true });
+              } else {
+                db.ref('recharges').set(recharges);
+              }
+            }
+          }).catch(() => {});
+        }
+      }
+      renderRecharges(); renderKPIs();
+    }
+    function renderBloggers() {
+      document.getElementById('bloggerBody').innerHTML = bloggers.map((b, i) => `<tr><td><strong>${b.id}</strong></td><td>${b.name}</td><td>${b.link}</td><td><strong>${fmt(b.amount)}</strong></td><td><span class="badge ${b.status.toLowerCase()}">${b.status}</span></td><td class="actions">${b.status === 'Pending' ? `<button class="btn btn-success" onclick="bloggers[${i}].status='Approved';db.ref('bloggers').set(bloggers);renderBloggers();renderKPIs()">Approve</button>` : 'Paid'}</td></tr>`).join('');
+    }
+    function addBloggerPrompt() {
+      const name = prompt('Blogger name:'); if (!name) return;
+      const amount = Number(prompt('Payout amount ₹:') || 0);
+      bloggers.push({ id: 'BL-' + (101 + bloggers.length), name, link: 'youtube.com', amount, status: 'Pending' });
+      db.ref('bloggers').set(bloggers); renderBloggers(); renderKPIs();
+    }
+    function renderRedeem() {
+      document.getElementById('redeemBody').innerHTML = redeemCodes.map((r, i) => `<tr><td><strong>${r.code}</strong></td><td>${fmt(r.amount)}</td><td>${r.used} / ${r.limit}</td><td><span class="badge ${r.active ? 'active' : 'blocked'}">${r.active ? 'Active' : 'Disabled'}</span></td><td><button class="btn btn-danger" onclick="redeemCodes.splice(${i},1);db.ref('redeemCodes').set(redeemCodes);renderRedeem()">Delete</button></td></tr>`).join('');
+    }
+    function createRedeemCode(e) {
+      e.preventDefault();
+      redeemCodes.push({ code: document.getElementById('rcCode').value.trim().toUpperCase(), amount: Number(document.getElementById('rcAmount').value), used: 0, limit: Number(document.getElementById('rcLimit').value), active: true });
+      db.ref('redeemCodes').set(redeemCodes); e.target.reset(); renderRedeem(); showToast('Redeem code saved!');
+    }
+    function saveSpinSettings(e) {
+      e.preventDefault();
+      metaStats.spinBonus = Number(document.getElementById('spinBonusInput').value);
+      db.ref('settings/spinPrizes').set(document.getElementById('spinPrizes').value);
+      db.ref('metaStats').set(metaStats); renderKPIs(); showToast('LuckySpin settings saved!');
+    }
+
+    function loadGateway() {
+      db.ref('gateways/watchpay').on('value', (snap) => {
+        const data = snap.val() || { mchId: '', apiKey: '', minAmount: 250, active: false };
+        document.getElementById('gw-mchid').textContent = data.mchId || 'Not set';
+        document.getElementById('gw-apikey').textContent = data.apiKey ? ('••••••' + data.apiKey.slice(-6)) : 'Not set';
+        document.getElementById('gw-minamt').textContent = fmt(data.minAmount || 250);
+        document.getElementById('gw-active').checked = !!data.active;
+        const stEl = document.getElementById('gw-status-text');
+        stEl.textContent = data.active ? 'ON' : 'OFF';
+        stEl.style.color = data.active ? '#10b981' : '#6b7280';
+        document.getElementById('input-mchid').value = data.mchId || '';
+        document.getElementById('input-apikey').value = data.apiKey || '';
+        document.getElementById('input-minamt').value = data.minAmount || 250;
+      });
+    }
+    function openGatewayModal() { document.getElementById('gatewayModal').classList.add('show'); }
+    function saveGateway(e) {
+      e.preventDefault();
+      const mchId = document.getElementById('input-mchid').value.trim();
+      const apiKey = document.getElementById('input-apikey').value.trim();
+      const minAmount = Number(document.getElementById('input-minamt').value || 250);
+      db.ref('gateways/watchpay').update({ mchId, apiKey, minAmount }).then(() => { closeModal('gatewayModal'); showToast('WatchPay updated live!'); });
+    }
+    function toggleGatewayActive(isActive) { db.ref('gateways/watchpay').update({ active: isActive }).then(() => showToast(`WatchPay turned ${isActive ? 'ON' : 'OFF'}`)); }
+
+    renderMembers(); renderProducts(); renderTransactions(); renderWithdrawals(); renderRecharges(); renderBloggers(); renderRedeem(); renderKPIs(); loadGateway();
+
+    db.ref('plans').on('value', s => { const d = s.val(); if (d) { products = Array.isArray(d) ? d.filter(Boolean) : Object.values(d); renderProducts(); } });
+    db.ref('users').on('value', s => { const d = s.val(); if (d) { members = parseUsersSnapshot(d); renderMembers(); renderKPIs(); } });
+    db.ref('withdrawals').on('value', s => {
+      const d = s.val();
+      if (d) {
+        withdrawals = Array.isArray(d)
+          ? d.map((item, idx) => item ? normalizeWithdrawalRecord(item, String(idx)) : null).filter(Boolean)
+          : Object.entries(d).map(([k, item]) => item ? normalizeWithdrawalRecord(item, k) : null).filter(Boolean);
+        renderWithdrawals();
+        renderKPIs();
+      }
+    });
+    db.ref('recharges').on('value', s => {
+      const d = s.val();
+      if (d) {
+        recharges = Array.isArray(d)
+          ? d.map((item, idx) => item ? { ...item, _key: String(idx), id: item.id || item.orderId || String(idx) } : null).filter(Boolean)
+          : Object.entries(d).map(([k, item]) => item ? { ...item, _key: k, id: item.id || item.orderId || k } : null).filter(Boolean);
+        renderRecharges();
+        renderKPIs();
+      }
+    });
+    db.ref('settings/branding').on('value', s => {
+      const b = s.val();
+      if (!b) return;
+      if (b.siteName && document.getElementById('brandSiteName')) document.getElementById('brandSiteName').value = b.siteName;
+      if (typeof b.logoUrl !== 'undefined' && document.getElementById('brandLogoUrl')) document.getElementById('brandLogoUrl').value = b.logoUrl;
+    });
+    db.ref('settings/recharge').on('value', s => {
+      const r = s.val();
+      if (!r) return;
+      if (document.getElementById('recMinAmount')) document.getElementById('recMinAmount').value = Number(r.minRecharge || 250);
+      if (document.getElementById('recHotAmount')) document.getElementById('recHotAmount').value = Number(r.hotAmount || 0);
+      if (document.getElementById('recAmountsList')) {
+        document.getElementById('recAmountsList').value = Array.isArray(r.amounts)
+          ? r.amounts.join(',')
+          : String(r.amounts || '720,285,520,1000,2000,4785,5785,6785');
+      }
+    });
+
+    function toggleSubmenu(id, btn) { document.getElementById(id).classList.toggle('open'); btn.classList.toggle('open'); }
+    function showSubTab(tabId, title, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-item, .sub-item').forEach(n => n.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('breadcrumbCurrent').textContent = title;
+      closeSidebar();
+    }
+    function submitAddUserForm(e) {
+      e.preventDefault();
+      const mobile = document.getElementById('auMobile').value.trim().replace(/\D/g, '');
+      const newUser = normalizeAdminMember({
+        id: 'SP-' + mobile.slice(-4), name: document.getElementById('auName').value.trim(),
+        mobile, phone: mobile, password: document.getElementById('auPass').value,
+        pin: document.getElementById('auPin').value, rechargeBalance: Number(document.getElementById('auRecBal').value || 0),
+        activeBalance: Number(document.getElementById('auActBal').value || 0), totalIncome: Number(document.getElementById('auIncBal').value || 0),
+        hasVip: document.getElementById('auVip').value === 'true', refBy: document.getElementById('auRef').value.trim(), blocked: false
+      }, mobile);
+      members.push(newUser);
+      db.ref('users/' + encodeURIComponent(mobile)).update(newUser);
+      renderMembers(); renderKPIs(); e.target.reset(); showToast('User added live!');
+    }
+    function generateInvoicePreview(e) {
+      e.preventDefault();
+      const box = document.getElementById('invoicePreview');
+      box.style.display = 'block';
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb;padding-bottom:8px;margin-bottom:10px;"><strong>⚡ SMART BAZAAR ${document.getElementById('invType').value.toUpperCase()}</strong><span class="badge approved">${document.getElementById('invStatus').value}</span></div><div><strong>User:</strong> ${document.getElementById('invUser').value}</div><div><strong>Amount:</strong> ${fmt(document.getElementById('invAmt').value)}</div>`;
+    }
+    function saveGeneralSettings(e) { e.preventDefault(); db.ref('settings/general').set({ siteTitle: document.getElementById('gsTitle').value.trim(), signupBonus: Number(document.getElementById('gsSignupBonus').value), referralBonus: Number(document.getElementById('gsRefBonus').value), themeColor: document.getElementById('gsTheme').value }); showToast('General settings saved!'); }
+    function saveBrandUrl() { db.ref('settings/branding').update({ siteName: document.getElementById('brandSiteName').value.trim(), logoUrl: document.getElementById('brandLogoUrl').value.trim() }); showToast('Branding updated!'); }
+    function saveRechargeSettings(e) {
+      e.preventDefault();
+      const minRecharge = Math.max(1, Number(document.getElementById('recMinAmount').value || 250));
+      const hotAmount = Math.max(0, Number(document.getElementById('recHotAmount').value || 0));
+      const amounts = String(document.getElementById('recAmountsList').value || '')
+        .split(',')
+        .map(s => Number(s.trim()))
+        .filter(n => n > 0);
+      if (!amounts.length) { showToast('Kam se kam 1 valid amount daalein!'); return; }
+      db.ref('settings/recharge').set({ minRecharge, hotAmount, amounts });
+      showToast('Recharge settings updated live!');
+    }
+    function uploadBrandAsset(inputId, key) {
+      const file = document.getElementById(inputId).files[0]; if (!file) return showToast('Choose an image first.');
+      const reader = new FileReader(); reader.onload = ev => { db.ref('settings/branding/' + key).set(ev.target.result); showToast(`${key} uploaded!`); }; reader.readAsDataURL(file);
+    }
+    function saveWelcomePopupSettings(e) { e.preventDefault(); db.ref('settings/welcomePopup').set({ title: document.getElementById('wpTitle').value.trim(), launchDate: document.getElementById('wpLaunchDate').value.trim(), minRecharge: document.getElementById('wpMinRecharge').value.trim(), minWithdraw: document.getElementById('wpMinWithdraw').value.trim(), withdrawTime: document.getElementById('wpWithdrawTime').value.trim(), commission: document.getElementById('wpCommission').value.trim(), telegramUrl: document.getElementById('wpTelegramUrl').value.trim() }); showToast('Welcome Popup updated!'); }
+    function saveCommissionSettings(e) { e.preventDefault(); db.ref('settings/commissions').set({ level1: Number(document.getElementById('csL1').value), level2: Number(document.getElementById('csL2').value), level3: Number(document.getElementById('csL3').value) }); showToast('Commissions updated!'); }
+    function saveWithdrawSettings(e) { e.preventDefault(); db.ref('settings/withdrawal').set({ feePercent: Number(document.getElementById('wsFee').value), status: document.getElementById('wsStatus').value, requireVipForWithdraw: document.getElementById('setReqVip').value === 'true', tier1MaxRecharge: Number(document.getElementById('wsTier1Limit').value || 720), tier1PlanName: document.getElementById('wsTier1Name').value.trim(), tier2MaxRecharge: Number(document.getElementById('wsTier2Limit').value || 2000), tier2PlanName: document.getElementById('wsTier2Name').value.trim() }); showToast('Withdrawal settings updated!'); }
+    function saveSocialSettings(e) { e.preventDefault(); db.ref('settings/social').set({ telegramSupport: document.getElementById('scSupport').value.trim(), telegramChannel: document.getElementById('scChannel').value.trim(), withdrawChannel: document.getElementById('scWithdraw').value.trim(), rechargeChannel: document.getElementById('scRecharge').value.trim(), registerChannel: document.getElementById('scRegister').value.trim() }); showToast('Social channels updated!'); }
+    function saveMissionsSettings(e) { e.preventDefault(); const missions = [1,2,3,4,5,6].map(i => ({ task: i, invites: Number(document.getElementById(`m${i}Inv`).value), reward: Number(document.getElementById(`m${i}Rew`).value) })); db.ref('settings/missions').set(missions); showToast('Missions updated!'); }
+  </script>
+</body>
+</html>
